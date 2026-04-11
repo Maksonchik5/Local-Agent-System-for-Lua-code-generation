@@ -64,7 +64,7 @@ class LuaWorkflowState(TypedDict):
 # Nodes
 # ============================================================
 
-def clarify_request_node(state: LuaWorkflowState) -> dict:
+def clarify_request_node(state: LuaWorkflowState) -> dict: # доработать to do
     """Node 1: Анализ полноты запроса и определение типа задачи."""
     user_request = state['user_request']
     context_json = state.get('context_json', {})
