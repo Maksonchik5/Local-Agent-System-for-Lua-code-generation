@@ -15,14 +15,43 @@ def extract_json_from_response(response_text: str) -> str:
     if json_block_match:
         return json_block_match.group(1).strip()
 
-    # Попытка 2: JSON объект напрямую
-    brace_start = response_text.find('{')
-    brace_end = response_text.rfind('}')
+    # Попытка 2: Найти первый JSON объект, учитывая вложенные скобки
+    start = response_text.find('{')
+    if start == -1:
+        return response_text
 
-    if brace_start != -1 and brace_end != -1:
-        return response_text[brace_start:brace_end + 1]
+    depth = 0
+    end = start
+    in_string = False
+    escape_next = False
 
-    return response_text
+    for i in range(start, len(response_text)):
+        char = response_text[i]
+
+        if escape_next:
+            escape_next = False
+            continue
+
+        if char == '\\':
+            escape_next = True
+            continue
+
+        if char == '"' and not escape_next:
+            in_string = not in_string
+            continue
+
+        if in_string:
+            continue
+
+        if char == '{':
+            depth += 1
+        elif char == '}':
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+
+    return response_text[start:end + 1]
 
 
 def clean_lua_code(code: str) -> str:

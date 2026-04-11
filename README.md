@@ -1,93 +1,81 @@
-# template
+Проблематика:
+Во многих интеграционных и безопасностных контурах нельзя использовать внешние AI-сервисы для генерации кода: это создает риски утечки данных, зависимости от вендоров и нарушения требований к инфраструктуре. При этом большие модели требуют дорогих ресурсов и плохо подходят для локального развертывания. Нужна агентская система, которая работает на собственной инфраструктуре, использует легковесную локальную модель, понимает запрос пользователя на естественном языке и помогает создавать корректный Lua-код без отправки данных наружу.
 
-Template for task: Репозиторий для работы
+Полное описание:
+Участникам необходимо создать AI-агента или агентскую систему, которая локально, на базе легкой open-source LLM, принимает задачу на естественном языке и генерирует работоспособный Lua-код. При этом ценность решения не ограничивается единичной генерацией: хорошая система должна уметь задавать уточняющие вопросы, понимать контекст задачи, проверять корректность кода и помогать пользователю итеративно улучшать результат.
 
-## Getting started
+Для кейса важны все следующие аспекты: локальный запуск; отсутствие внешних LLM-вендоров в runtime; понятный pipeline генерации и валидации; пригодность решения для практического применения; работа в среде, где исходные данные и код не покидают контур компании. Все перечисленное существенно и учитывается при оценке решения.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Хорошим результатом будет агентская сеть, на вход которой пользователь формулирует задачу на русском или английском языке, получает первоначальную версию Lua-скрипта, затем система либо сама валидирует ответ, либо предлагает уточнения, либо запускает дополнительные шаги исправления. Дополнительным преимуществом станет использование знаний о домене или шаблонах задач, если это сделано локально и воспроизводимо.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Тех ограничения:
+Модель должна быть легковесной; Для демо и проверки модель должна запускаться локально через Ollama на GPU 8 GB VRAM и полностью выполняться на GPU (без CPU offload). Проверка проводится на эталонном запросе организаторов при фиксированных параметрах: num_ctx=4096, num_predict=256, batch=1, parallel=1. Ограничение: пиковое потребление VRAM ≤ 8.0 GB, измеряется организаторами через nvidia-smi (peak memory). Квантизация разрешена. В README команда указывает точный ollama pull <tag> и эти параметры запуска.
+Генерация должна работать на локальной open-source модели без обращения к внешним AI-вендорам.
+Использование OpenAI, Anthropic и аналогичных внешних AI API для генерации или доработки кода запрещено.
+Рекомендуемый стек: Python + open-source LLM.
+Система должна уметь понимать задачу на естественном языке, генерировать Lua-код, вести хотя бы одну итерацию уточнения или доработки и выполнять валидацию результата в любом проверяемом виде: синтаксическая проверка, тесты, статический анализ или шаблонные проверки.
+Все зависимости, модели и шаги запуска должны быть описаны так, чтобы жюри могло воспроизвести демо-контур.
+Если используется база знаний, retrieval или набор шаблонов, они должны работать локально и быть включены в поставку решения и описаны в инструкции.
+Критерии оценки:
+Качество и корректность генерируемого Lua-кода (0-50 баллов):
+Проверяется на закрытой выборке задач, насколько код соответствует задаче, синтаксически корректен, логически последователен и пригоден к использованию.
+Максимальный балл получают решения, в которых код не требует значительной ручной переписки после генерации.
+Агентность и качество итераций (0-25 баллов):
+Проверяется, умеет ли система задавать уточняющие вопросы, воспринимать обратную связь и улучшать результат.
+Высоко оцениваются решения, где генерация - это не один ответ модели, а управляемый цикл работы с пользователем.
+Локальность, приватность и воспроизводимость (0-25 баллов):
+Проверяется, действительно ли решение можно развернуть и использовать локально без зависимости от внешних AI-сервисов, ресурсоемко.
+Дополнительные материалы:
+Типовые пользовательские запросы для генерации Lua-кода с корректным выводом (публичная выборка):
+Публичная выборка LocalScript.pdf
+Требуемое API и контракт взаимодействия:
+localscript-openapi.zip
+Что сдается на проверку:
+Ссылка на открытый репозиторий с исходным кодом решения и инструкцией по запуску. Предпочтительно предусмотреть запуск через Docker или docker-compose. Должен быть однострочный запуск всего решения, в случае проблем с запуском решение дальше рассматриваться не будет.
+Архитектура в нотации C4.
+Демо-видео.
+Презентация проекта с объяснением, как решение вписывается в ограничения по безопасности и ресурсам.
+Условия прохода в финал:
+На очный финал (Москва, 24 апреля) приглашаются топ-5 команд по итогам онлайн-этапа в данном треке. Отбор осуществляется по оценке жюри на основе критериев №1–3, указанных выше. Результаты этапа будут опубликованы 18 апреля в 18:00 в официальном канале мероприятия и на платформе, полный лидерборд будет доступен на вкладке “Лидерборд” панели меню слева.
 
-## Add your files
+Что ждет финалистов:
+На финале вам необходимо выступить с защитой своего проекта в формате семиминутного питча с последующими вопросами жюри. Для этого можно будет доработать презентацию.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
 
-```
-cd existing_repo
-git remote add origin https://git.truetecharena.ru/tta/true-tech-hack2026-localscript/template.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
 
-- [ ] [Set up project integrations](https://git.truetecharena.ru/tta/true-tech-hack2026-localscript/template/-/settings/integrations)
+Архитектура в нотации C4
+1
+Приложите визуализацию программного обеспечения в формате нотации C4.
 
-## Collaborate with your team
+При отправке нескольких файлов на проверку будет взят только последний.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
 
-## Test and Deploy
 
-Use the built-in continuous integration in GitLab.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+Презентация проекта
+1
+Приложите свою презентацию проекта с описанием проблемы, решения, архитектуры и продуктовой ценности.
 
-***
+ 
 
-# Editing this README
+ Требования:
+Формат .pdf;
+Лимит слайдов: не более 15;
+Объем файла не более 20 мегабайт.
+ 
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Наполнение презентации:
+Форма презентации свободная. Однако не забывайте, что ваше решение будут оценивать по следующим критериям:
 
-## Suggestions for a good README
+Качество и корректность генерируемого Lua-кода (0-50 баллов):
+Проверяется на закрытой выборке задач, насколько код соответствует задаче, синтаксически корректен, логически последователен и пригоден к использованию.
+Максимальный балл получают решения, в которых код не требует значительной ручной переписки после генерации.
+Агентность и качество итераций (0-25 баллов):
+Проверяется, умеет ли система задавать уточняющие вопросы, воспринимать обратную связь и улучшать результат.
+Высоко оцениваются решения, где генерация - это не один ответ модели, а управляемый цикл работы с пользователем.
+Локальность, приватность и воспроизводимость (0-25 баллов):
+Проверяется, действительно ли решение можно развернуть и использовать локально без зависимости от внешних AI-сервисов, ресурсоемко.
+Рекомендуем каждому пункту уделить достаточно внимания и наглядно продемонстрировать преимущества вашего решения жюри, подчеркнув техническое обоснование выбранных методов и бизнес-ценность проекта. Убедитесь, что информация в презентации исчерпывающе раскрывает суть вашего проекта и не оставляет недосказанности.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+При отправке нескольких файлов на проверку будет взят только последний.

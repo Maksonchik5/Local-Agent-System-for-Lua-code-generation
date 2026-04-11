@@ -68,7 +68,7 @@ def get_chat_model(
         if not api_key:
             raise EnvironmentError("Установите OPENROUTER_API_KEY в файле .env")
 
-        model_name = model or "qwen/qwen-2.5-coder-7b-instruct"
+        model_name = model or "qwen/qwen2.5-coder-7b-instruct"
 
         chat = ChatOpenAI(
             model=model_name,
