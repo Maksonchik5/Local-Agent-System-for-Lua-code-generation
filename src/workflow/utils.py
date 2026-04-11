@@ -69,10 +69,9 @@ def clean_lua_code(code: str) -> str:
 
 def retrieve_examples(task_type: str, keywords: List[str], top_k: int = 2) -> str:
     """Поиск релевантных примеров в базе знаний."""
-    examples_dir = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        'knowledge_base', 'examples'
-    )
+    # utils.py -> src/workflow -> src -> task-repo (project root)
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    examples_dir = os.path.join(project_root, 'knowledge_base', 'examples')
 
     if not os.path.exists(examples_dir):
         return ""

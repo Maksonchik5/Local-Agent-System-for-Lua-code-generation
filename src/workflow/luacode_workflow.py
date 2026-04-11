@@ -131,6 +131,8 @@ def generate_code_node(state: LuaWorkflowState) -> dict:
 
     context_str = json.dumps(context_json, ensure_ascii=False) if context_json else "{}"
 
+    examples_block = f"\n\nПРИМЕРЫ ИЗ БАЗЫ ЗНАНИЙ:\n{retrieved_examples}\n" if retrieved_examples else ""
+
     system_prompt = f"""Ты генерируешь Lua-код для LowCode платформы.
 
 ПРАВИЛА:
@@ -141,10 +143,7 @@ def generate_code_node(state: LuaWorkflowState) -> dict:
 5. Ответ — СТРОГО JSON, где каждое значение — строка в формате lua{{...код...}}lua
 
 ПРИМЕР ПРАВИЛЬНОГО ОТВЕТА:
-Запрос: "Из полученного списка email получи последний"
-Контекст: {{"wf": {{"vars": {{"emails": ["a@b.com", "c@d.com"]}}}}}}
-Ответ: {{"lastEmail": "lua{{return wf.vars.emails[#wf.vars.emails]}}lua"}}
-
+{examples_block}
 Верни ТОЛЬКО JSON, без объяснений и markdown."""
 
     user_prompt = f"""Запрос: {user_request}
@@ -226,11 +225,12 @@ def refine_code_node(state: LuaWorkflowState) -> dict:
     context_json = state.get('context_json', {})
 
     system_prompt = """Ты - эксперт по Lua 5.5 для LowCode платформы.
-Исправь код, учитывая ошибки. Верни результат в формате JSON lua{...}lua.
-ТОЛЬКО код, без объяснений:"""
+Исправь Lua-код, учитывая ошибки. Верни ТОЛЬКО чистый Lua-код, без markdown, без JSON, без объяснений."""
 
-    user_prompt = f"""Исходный код:
+    user_prompt = f"""Исходный Lua-код:
+```lua
 {generated_code}
+```
 
 Найденные ошибки:
 {chr(10).join(f'- {e}' for e in validation_errors)}
@@ -238,7 +238,7 @@ def refine_code_node(state: LuaWorkflowState) -> dict:
 Исходный запрос: {user_request}
 Контекст: {json.dumps(context_json, ensure_ascii=False) if context_json else "{}"}
 
-Исправленный код:"""
+Напиши исправленный Lua-код (только код, ничего лишнего):"""
 
     llm = get_chat_model(backend="openrouter")
     response = llm.invoke([
@@ -250,41 +250,20 @@ def refine_code_node(state: LuaWorkflowState) -> dict:
 
     return {
         "refined_code": refined_code,
-        "generated_code": refined_code,  # Заменяем для следующей валидации
+        "generated_code": refined_code,
     }
 
 
 def format_response_node(state: LuaWorkflowState) -> dict:
-    """Node 6: Форматирование финального ответа."""
-    final_code = state.get('refined_code') or state.get('generated_code', '')
-    iterations = state.get('retry_count', 0)
+    """Node 6: Форматирование финального ответа в контрактном JSON-формате."""
+    generated_code = state.get('refined_code') or state.get('generated_code', '')
 
-    response_lines = [
-        "**Генерация кода завершена.**",
-        "",
-        "**Lua-код:**",
-        "```lua",
-        final_code,
-        "```",
-    ]
-
-    if iterations > 0:
-        response_lines.append("")
-        response_lines.append(f"**Количество итераций:** {iterations}")
-
-    if state.get('validation_errors'):
-        response_lines.append("")
-        response_lines.append("**Ошибки (исправлены):**")
-        for err in state['validation_errors']:
-            response_lines.append(f"- {err}")
-
-    if state.get('validation_score') is not None:
-        response_lines.append("")
-        response_lines.append(f"**Оценка качества:** {state['validation_score']}/100")
+    # Контракт: JSON где значения — строки в формате lua{...}lua
+    final_response = json.dumps({"result": f"lua{{{generated_code}}}lua"}, ensure_ascii=False)
 
     return {
-        "final_code": final_code,
-        "final_response": '\n'.join(response_lines),
+        "final_code": generated_code,
+        "final_response": final_response,
     }
 
 
@@ -316,20 +295,6 @@ def should_refine_or_finish(state: LuaWorkflowState) -> str:
     return "finish"
 
 
-def should_retry_or_finish(state: LuaWorkflowState) -> str:
-    """Решение: повторить генерацию или завершить."""
-    if state.get('is_valid', False):
-        return "finish"
-
-    retry_count = state.get('retry_count', 0)
-    max_retries = state.get('max_retries', 2)
-
-    if retry_count < max_retries:
-        return "retry"
-
-    return "finish"
-
-
 # ============================================================
 # Graph Assembly
 # ============================================================
@@ -344,8 +309,8 @@ def create_lua_workflow_graph() -> StateGraph:
     workflow.add_node("generate", generate_code_node)
     workflow.add_node("validate", validate_code_node)
     workflow.add_node("refine", refine_code_node)
-    workflow.add_node("format", format_response_node)
     workflow.add_node("retry_increment", retry_with_increment)
+    workflow.add_node("format", format_response_node)
 
     # Edges
     workflow.set_entry_point("clarify")
@@ -363,8 +328,9 @@ def create_lua_workflow_graph() -> StateGraph:
         }
     )
 
-    # Refine → validate (повторная валидация)
-    workflow.add_edge("refine", "validate")
+    # Refine → retry_increment → validate (повторная валидация с инкрементом счётчика)
+    workflow.add_edge("refine", "retry_increment")
+    workflow.add_edge("retry_increment", "validate")
 
     # Format → END
     workflow.add_edge("format", END)
@@ -396,8 +362,5 @@ def run_lua_workflow(
 
     final_state = graph.invoke(initial_state)
 
-    print(f"Workflow completed. Valid: {final_state.get('is_valid', False)}")
-    print(f"Retry count: {final_state.get('retry_count', 0)}")
-    print(f"Final code: {final_state.get('final_code', 'N/A')}")
 
     return final_state
