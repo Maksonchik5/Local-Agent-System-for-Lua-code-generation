@@ -1,0 +1,29 @@
+{
+  "id": "05_type_checking",
+  "title": "Проверка типа данных",
+  "description": "Преобразование структуры данных так, чтобы все элементы items были массивами",
+  "keywords": ["тип", "массив", "array", "ensureArray", "type", "items", "ZCDF_PACKAGES"],
+  "task_type": "type_checking",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "json": {
+          "IDOC": {
+            "ZCDF_HEAD": {
+              "ZCDF_PACKAGES": [
+                {"items": [{"sku": "A"}, {"sku": "B"}]},
+                {"items": {"sku": "C"}}
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "user_request": "Как преобразовать структуру данных так, чтобы все элементы items в ZCDF_PACKAGES всегда были представлены в виде массивов",
+  "expected_output": {
+    "packages": "lua{function ensureArray(t)\nif type(t) ~= \"table\" then\nreturn {t}\nend\nlocal isArray = true\nfor k, v in pairs(t) do\nif type(k) ~= \"number\" or math.floor(k) ~= k then\nisArray = false\nbreak\nend\nend\nreturn isArray and t or {t}\nend\nfunction ensureAllItemsAreArrays(objectsArray)\nif type(objectsArray) ~= \"table\" then\nreturn objectsArray\nend\nfor _, obj in ipairs(objectsArray) do\nif type(obj) == \"table\" and obj.items then\nobj.items = ensureArray(obj.items)\nend\nend\nreturn objectsArray\nend\nreturn ensureAllItemsAreArrays(wf.vars.json.IDOC.ZCDF_HEAD.ZCDF_PACKAGES)}lua"
+  },
+  "patterns_used": ["type_checking", "array_conversion", "wf_vars_direct"],
+  "difficulty": "hard"
+}

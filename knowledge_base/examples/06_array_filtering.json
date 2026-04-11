@@ -1,0 +1,25 @@
+{
+  "id": "06_array_filtering",
+  "title": "Фильтрация элементов массива",
+  "description": "Фильтрация массива по наличию значений в полях Discount или Markdown",
+  "keywords": ["отфильтруй", "фильтр", "Discount", "Markdown", "filter", "массив", "array"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "parsedCsv": [
+          {"SKU": "A001", "Discount": "10%", "Markdown": ""},
+          {"SKU": "A002", "Discount": "", "Markdown": "5%"},
+          {"SKU": "A003", "Discount": null, "Markdown": null},
+          {"SKU": "A004", "Discount": "", "Markdown": ""}
+        ]
+      }
+    }
+  },
+  "user_request": "Отфильтруй элементы из массива, чтобы включить только те, у которых есть значения в полях Discount или Markdown",
+  "expected_output": {
+    "result": "lua{local result = _utils.array.new()\nlocal items = wf.vars.parsedCsv\nfor _, item in ipairs(items) do\n  if (item.Discount ~= \"\" and item.Discount ~= nil) or (item.Markdown ~= \"\" and item.Markdown ~= nil) then\n    table.insert(result, item)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_filtering", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

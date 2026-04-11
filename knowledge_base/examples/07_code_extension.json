@@ -1,0 +1,19 @@
+{
+  "id": "07_code_extension",
+  "title": "Дополнение существующего кода",
+  "description": "Добавление переменной с квадратом числа к существующему коду",
+  "keywords": ["добавь", "квадрат", "square", "дополнение", "переменная", "число"],
+  "task_type": "code_extension",
+  "input_context": {
+    "wf": {
+      "vars": {}
+    }
+  },
+  "user_request": "Добавь переменную с квадратом числа",
+  "expected_output": {
+    "num": "lua{return tonumber('5')}lua",
+    "squared": "lua{local n = tonumber('5')\nreturn n * n}lua"
+  },
+  "patterns_used": ["variable_creation", "math_operations"],
+  "difficulty": "easy"
+}

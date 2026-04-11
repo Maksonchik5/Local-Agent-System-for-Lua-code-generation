@@ -1,0 +1,20 @@
+{
+  "id": "08_time_conversion_unix",
+  "title": "Конвертация времени в unix-формат",
+  "description": "Конвертация времени из переменной recallTime в unix-формат",
+  "keywords": ["unix", "время", "конвертируй", "recallTime", "epoch", "timestamp", "time"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "initVariables": {
+        "recallTime": "2023-10-15T15:30:00+00:00"
+      }
+    }
+  },
+  "user_request": "Конвертируй время в переменной recallTime в unix-формат",
+  "expected_output": {
+    "unix_time": "lua{local iso_time = wf.initVariables.recallTime\nlocal days_in_month = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}\nif not iso_time or not iso_time:match('^%d%d%d%d%-%d%d%-%d%dT') then\n  return nil\nend\nlocal function is_leap_year(year)\n  return (year % 4 == 0 and year % 100 ~= 0) or (year % 400 == 0)\nend\nlocal function days_since_epoch(year, month, day)\n  local days = 0\n  for y = 1970, year - 1 do\n    days = days + (is_leap_year(y) and 366 or 365)\n  end\n  for m = 1, month - 1 do\n    days = days + days_in_month[m]\n    if m == 2 and is_leap_year(year) then\n      days = days + 1\n    end\n  end\n  days = days + (day - 1)\n  return days\nend\nlocal function parse_iso8601_to_epoch(iso_str)\n  if not iso_str then error('Дата не задана (nil)') end\n  local year, month, day, hour, min, sec, ms, offset_sign, offset_hour, offset_min =\n    iso_str:match('(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)%.(%d+)([+-])(%d+):(%d+)')\n  if not year then\n    year, month, day, hour, min, sec, offset_sign, offset_hour, offset_min =\n      iso_str:match('(%d+)-(%d+)-(%d+)T(%d+):(%d+):(%d+)([+-])(%d+):(%d+)')\n    ms = 0\n  end\n  if not year then error('Невозможно разобрать дату: ' .. tostring(iso_str)) end\n  year = tonumber(year); month = tonumber(month); day = tonumber(day)\n  hour = tonumber(hour); min = tonumber(min); sec = tonumber(sec)\n  ms = tonumber(ms) or 0\n  offset_hour = tonumber(offset_hour); offset_min = tonumber(offset_min)\n  local total_days = days_since_epoch(year, month, day)\n  local total_seconds = total_days * 86400 + hour * 3600 + min * 60 + sec\n  local offset_seconds = offset_hour * 3600 + offset_min * 60\n  if offset_sign == '-' then offset_seconds = -offset_seconds end\n  return total_seconds - offset_seconds\nend\nlocal epoch_seconds = parse_iso8601_to_epoch(iso_time)\nreturn epoch_seconds}lua"
+  },
+  "patterns_used": ["time_parsing", "local_function", "wf_initVariables"],
+  "difficulty": "hard"
+}

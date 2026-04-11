@@ -1,0 +1,20 @@
+{
+  "id": "02_attempt_counter",
+  "title": "Счетчик попыток",
+  "description": "Увеличение значения переменной на каждой итерации",
+  "keywords": ["увеличивай", "счетчик", "итерация", "attempt", "counter", "попытка", "try_count"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "try_count_n": 3
+      }
+    }
+  },
+  "user_request": "Увеличивай значение переменной try_count_n на каждой итерации",
+  "expected_output": {
+    "try_count_n": "lua{return wf.vars.try_count_n + 1}lua"
+  },
+  "patterns_used": ["variable_increment", "wf_vars_direct"],
+  "difficulty": "easy"
+}

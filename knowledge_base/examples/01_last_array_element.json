@@ -1,0 +1,20 @@
+{
+  "id": "01_last_array_element",
+  "title": "Последний элемент массива",
+  "description": "Извлечение последнего элемента из массива в wf.vars",
+  "keywords": ["последний", "массив", "array", "last", "элемент", "email", "список"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "emails": ["user1@example.com", "user2@example.com", "user3@example.com"]
+      }
+    }
+  },
+  "user_request": "Из полученного списка email получи последний",
+  "expected_output": {
+    "lastEmail": "lua{return wf.vars.emails[#wf.vars.emails]}lua"
+  },
+  "patterns_used": ["array_access", "wf_vars_direct"],
+  "difficulty": "easy"
+}

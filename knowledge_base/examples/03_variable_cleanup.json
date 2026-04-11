@@ -1,0 +1,25 @@
+{
+  "id": "03_variable_cleanup",
+  "title": "Очистка значений в переменных",
+  "description": "Очистка ненужных ключей из объектов массива RESTbody.result",
+  "keywords": ["очисти", "переменных", "REST", "ID", "ENTITY_ID", "CALL", "filter", "очистка"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "RESTbody": {
+          "result": [
+            {"ID": 123, "ENTITY_ID": 456, "CALL": "example_call_1", "OTHER_KEY_1": "value1"},
+            {"ID": 789, "ENTITY_ID": 101, "CALL": "example_call_2", "EXTRA_KEY_1": "value3"}
+          ]
+        }
+      }
+    }
+  },
+  "user_request": "Для полученных данных из предыдущего REST запроса очисти значения переменных ID, ENTITY_ID, CALL",
+  "expected_output": {
+    "result": "lua{result = wf.vars.RESTbody.result\nfor _, filteredEntry in pairs(result) do\n  for key, value in pairs(filteredEntry) do\n    if key ~= \"ID\" and key ~= \"ENTITY_ID\" and key ~= \"CALL\" then\n      filteredEntry[key] = nil\n    end\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["nested_iteration", "key_filtering", "wf_vars_direct"],
+  "difficulty": "medium"
+}

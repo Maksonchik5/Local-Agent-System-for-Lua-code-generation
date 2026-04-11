@@ -1,0 +1,27 @@
+{
+  "id": "04_iso8601_conversion",
+  "title": "Приведение времени к стандарту ISO 8601",
+  "description": "Преобразование времени из формата YYYYMMDD и HHMMSS в ISO 8601",
+  "keywords": ["время", "ISO", "8601", "YYYYMMDD", "HHMMSS", "преобразуй", "DATUM", "TIME", "time", "date"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "json": {
+          "IDOC": {
+            "ZCDF_HEAD": {
+              "DATUM": "20231015",
+              "TIME": "153000"
+            }
+          }
+        }
+      }
+    }
+  },
+  "user_request": "Преобразуй время из формата 'YYYYMMDD' и 'HHMMSS' в строку в формате ISO 8601",
+  "expected_output": {
+    "time": "lua{DATUM = wf.vars.json.IDOC.ZCDF_HEAD.DATUM\nTIME = wf.vars.json.IDOC.ZCDF_HEAD.TIME\nlocal function safe_sub(str, start, finish)\n  local s = string.sub(str, start, math.min(finish, #str))\n  return s ~= \"\" and s or \"00\"\nend\nyear = safe_sub(DATUM, 1, 4)\nmonth = safe_sub(DATUM, 5, 6)\nday = safe_sub(DATUM, 7, 8)\nhour = safe_sub(TIME, 1, 2)\nminute = safe_sub(TIME, 3, 4)\nsecond = safe_sub(TIME, 5, 6)\niso_date = string.format('%s-%s-%sT%s:%s:%s.00000Z', year, month, day, hour, minute, second)\nreturn iso_date}lua"
+  },
+  "patterns_used": ["string_manipulation", "local_function", "wf_vars_direct"],
+  "difficulty": "hard"
+}
