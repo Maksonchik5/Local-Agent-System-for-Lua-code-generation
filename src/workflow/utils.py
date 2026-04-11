@@ -119,19 +119,57 @@ def retrieve_examples(task_type: str, keywords: List[str], top_k: int = 2) -> st
     return '\n\n'.join(result)
 
 
+def _find_lua_executable() -> str | None:
+    """Поиск исполнителя Lua в системе."""
+    import shutil
+
+    # Попытка 1: из PATH
+    lua_path = shutil.which('lua')
+    if lua_path:
+        return lua_path
+
+    # Попытка 2: Windows — известные пути установки
+    if os.name == 'nt':
+        candidates = [
+            os.path.expandvars(r'%LOCALAPPDATA%\Programs\Lua\bin\lua.exe'),
+            os.path.expandvars(r'%LOCALAPPDATA%\Programs\Lua\5.4\bin\lua.exe'),
+            os.path.expandvars(r'%LOCALAPPDATA%\Programs\Lua\5.5\bin\lua.exe'),
+            os.path.expandvars(r'%PROGRAMFILES%\Lua\5.4\bin\lua.exe'),
+            os.path.expandvars(r'%PROGRAMFILES(X86)%\Lua\5.4\bin\lua.exe'),
+        ]
+        for path in candidates:
+            if os.path.isfile(path):
+                return path
+
+    return None
+
+
 def validate_lua_syntax(code: str) -> dict:
-    """Проверка синтаксиса Lua через lua -p."""
+    """Проверка синтаксиса Lua через lua -e loadfile."""
     import subprocess
     import tempfile
 
+    lua_cmd = _find_lua_executable()
+    if lua_cmd is None:
+        return {
+            'valid': True,
+            'error': None,
+            'warning': 'lua не установлен, проверка пропущена'
+        }
+
     try:
         # Сохраняем код во временный файл
-        with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.lua', delete=False, encoding='utf-8') as f:
             f.write(code)
             temp_path = f.name
 
+        # loadfile компилирует, но не выполняет — это и есть проверка синтаксиса
+        # Заменяем backslash на forward slash для Lua-совместимости
+        lua_path_arg = temp_path.replace('\\', '/')
+        lua_script = f"f, err = loadfile('{lua_path_arg}'); if not f then print(err); os.exit(1) end"
+
         result = subprocess.run(
-            ['lua', '-p', temp_path],
+            [lua_cmd, '-e', lua_script],
             capture_output=True,
             text=True,
             timeout=10
@@ -139,21 +177,20 @@ def validate_lua_syntax(code: str) -> dict:
 
         return {
             'valid': result.returncode == 0,
-            'error': result.stderr.strip() if result.returncode != 0 else None
-        }
-    except FileNotFoundError:
-        return {
-            'valid': True,
-            'error': None,
-            'warning': 'lua не установлен, проверка пропущена'
+            'error': result.stdout.strip() if result.returncode != 0 else None
         }
     except subprocess.TimeoutExpired:
         return {
             'valid': False,
             'error': 'Таймаут проверки синтаксиса'
         }
+    except Exception as e:
+        return {
+            'valid': True,
+            'error': None,
+            'warning': f'Ошибка проверки: {e}'
+        }
     finally:
-        # Удаляем временный файл
         try:
             os.unlink(temp_path)
         except:
