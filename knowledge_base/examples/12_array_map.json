@@ -1,0 +1,24 @@
+{
+  "id": "12_array_map",
+  "title": "Трансформация массива (map)",
+  "description": "Создание нового массива путём преобразования каждого элемента исходного",
+  "keywords": ["преобразуй", "маппинг", "map", "transform", "массив", "новый", "каждый", "извлеки"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "products": [
+          {"name": "Товар1", "price": 100, "qty": 5},
+          {"name": "Товар2", "price": 200, "qty": 3},
+          {"name": "Товар3", "price": 150, "qty": 10}
+        ]
+      }
+    }
+  },
+  "user_request": "Создай массив из названий всех товаров (поле name)",
+  "expected_output": {
+    "names": "lua{local result = _utils.array.new()\nfor _, product in ipairs(wf.vars.products) do\n  table.insert(result, product.name)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_map", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

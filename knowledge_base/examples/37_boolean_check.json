@@ -1,0 +1,20 @@
+{
+  "id": "37_boolean_check",
+  "title": "Проверка булевого значения",
+  "description": "Корректная проверка булевого значения с обработкой nil",
+  "keywords": ["проверь", "boolean", "true", "false", "булево", "логический", "флаг", "enabled"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "isEnabled": true
+      }
+    }
+  },
+  "user_request": "Проверь isEnabled и верни 'Активен' если true, иначе 'Неактивен'",
+  "expected_output": {
+    "status": "lua{if wf.vars.isEnabled == true then\n  return \"Активен\"\nend\nreturn \"Неактивен\"}lua"
+  },
+  "patterns_used": ["boolean_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}

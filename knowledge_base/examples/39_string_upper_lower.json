@@ -1,0 +1,20 @@
+{
+  "id": "39_string_upper_lower",
+  "title": "Приведение строки к верхнему/нижнему регистру",
+  "description": "Конвертация строки в верхний или нижний регистр",
+  "keywords": ["верхний", "нижний", "регистр", "upper", "lower", "case", "caps", "заглавные", "строчные"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "code": "ABC-123"
+      }
+    }
+  },
+  "user_request": "Приведи переменную code к нижнему регистру",
+  "expected_output": {
+    "lowerCode": "lua{return string.lower(wf.vars.code)}lua"
+  },
+  "patterns_used": ["string_case", "wf_vars_direct"],
+  "difficulty": "easy"
+}

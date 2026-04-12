@@ -1,0 +1,20 @@
+{
+  "id": "10_first_element",
+  "title": "Первый элемент массива",
+  "description": "Безопасное получение первого элемента массива с проверкой на пустоту",
+  "keywords": ["первый", "массив", "array", "first", "элемент", "начало", "head", "список"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": ["apple", "banana", "cherry"]
+      }
+    }
+  },
+  "user_request": "Получи первый элемент из массива items",
+  "expected_output": {
+    "firstItem": "lua{local items = wf.vars.items\nif items and #items > 0 then\n  return items[1]\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["array_access", "nil_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "20_string_replace",
+  "title": "Замена подстроки в строке",
+  "description": "Замена всех вхождений одной подстроки на другую",
+  "keywords": ["замени", "замена", "replace", "подстрока", "строка", "string", "поменяй"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "Hello {name}, welcome {name}!"
+      }
+    }
+  },
+  "user_request": "Замени все вхождения {name} на 'User' в переменной text",
+  "expected_output": {
+    "result": "lua{local text = wf.vars.text\nlocal result = string.gsub(text, '{name}', 'User')\nreturn result}lua"
+  },
+  "patterns_used": ["string_replace", "wf_vars_direct"],
+  "difficulty": "easy"
+}

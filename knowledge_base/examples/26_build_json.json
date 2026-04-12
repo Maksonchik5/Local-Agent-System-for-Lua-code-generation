@@ -1,0 +1,22 @@
+{
+  "id": "26_build_json",
+  "title": "Построение JSON-объекта из переменных",
+  "description": "Создание структуры JSON из нескольких переменных wf.vars",
+  "keywords": ["построй", "создай", "json", "объект", "структура", "объедини", "build", "payload"],
+  "task_type": "json_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "status": "success",
+        "code": 200,
+        "message": "OK"
+      }
+    }
+  },
+  "user_request": "Создай JSON-объект с полями status, code и message из соответствующих переменных",
+  "expected_output": {
+    "payload": "lua{return '{\"status\":\"' .. tostring(wf.vars.status) .. '\",\"code\":' .. tostring(wf.vars.code) .. ',\"message\":\"' .. tostring(wf.vars.message) .. '\"}'}lua"
+  },
+  "patterns_used": ["json_build", "string_concat", "wf_vars_direct"],
+  "difficulty": "medium"
+}

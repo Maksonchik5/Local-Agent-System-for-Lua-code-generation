@@ -1,0 +1,21 @@
+{
+  "id": "09_string_concat",
+  "title": "Конкатенация строк из переменных",
+  "description": "Объединение нескольких строковых переменных в одну через разделитель",
+  "keywords": ["объедини", "склей", "конкатенация", "concatenate", "строка", "string", "разделитель", "join"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "firstName": "Иван",
+        "lastName": "Петров"
+      }
+    }
+  },
+  "user_request": "Объедини firstName и lastName через пробел в одну строку",
+  "expected_output": {
+    "fullName": "lua{return wf.vars.firstName .. ' ' .. wf.vars.lastName}lua"
+  },
+  "patterns_used": ["string_concat", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "27_table_to_array",
+  "title": "Преобразование таблицы (ключ-значение) в массив объектов",
+  "description": "Из ассоциативной таблицы создаётся массив объектов с полями key и value",
+  "keywords": ["преобразуй", "таблица", "массив", "object", "array", "ключ", "значение", "transform"],
+  "task_type": "type_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer token123"
+        }
+      }
+    }
+  },
+  "user_request": "Преобразуй таблицу headers в массив объектов вида {key, value}",
+  "expected_output": {
+    "headerArray": "lua{local result = _utils.array.new()\nfor k, v in pairs(wf.vars.headers) do\n  table.insert(result, {key = k, value = v})\nend\nreturn result}lua"
+  },
+  "patterns_used": ["table_to_array", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

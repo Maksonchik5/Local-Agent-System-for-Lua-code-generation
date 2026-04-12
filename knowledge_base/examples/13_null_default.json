@@ -1,0 +1,20 @@
+{
+  "id": "13_null_default",
+  "title": "Подстановка значения по умолчанию при null",
+  "description": "Если переменная nil или пустая — подставить значение по умолчанию",
+  "keywords": ["по умолчанию", "default", "null", "nil", "пустой", "если нет", "fallback", "подставь"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "userName": null
+      }
+    }
+  },
+  "user_request": "Если userName пустой или nil, верни значение по умолчанию 'Гость'",
+  "expected_output": {
+    "name": "lua{local name = wf.vars.userName\nif name == nil or name == \"\" then\n  return \"Гость\"\nend\nreturn name}lua"
+  },
+  "patterns_used": ["nil_check", "default_value", "wf_vars_direct"],
+  "difficulty": "easy"
+}

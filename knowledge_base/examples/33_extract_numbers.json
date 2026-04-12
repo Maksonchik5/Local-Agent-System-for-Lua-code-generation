@@ -1,0 +1,20 @@
+{
+  "id": "33_extract_numbers",
+  "title": "Извлечение чисел из строки",
+  "description": "Поиск и извлечение всех числовых значений из текстовой строки",
+  "keywords": ["извлеки", "числа", "numbers", "строка", "цифры", "extract", "pattern"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "Заказ #1234 на сумму 5678.90 руб"
+      }
+    }
+  },
+  "user_request": "Извлеки все числа из строки text и верни массивом",
+  "expected_output": {
+    "numbers": "lua{local result = _utils.array.new()\nfor num in string.gmatch(wf.vars.text, '%d+%.?%d*') do\n  table.insert(result, tonumber(num))\nend\nreturn result}lua"
+  },
+  "patterns_used": ["string_pattern", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

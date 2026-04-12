@@ -1,0 +1,24 @@
+{
+  "id": "22_flatten_object",
+  "title": "Преобразование объекта в строку ключ=значение",
+  "description": "Сериализация таблицы Lua в читаемую строку вида key=value",
+  "keywords": ["сериализуй", "преобразуй", "строка", "stringify", "ключ", "значение", "flatten", "объект"],
+  "task_type": "type_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "config": {
+          "host": "localhost",
+          "port": 8080,
+          "debug": true
+        }
+      }
+    }
+  },
+  "user_request": "Преобразуй объект config в строку вида ключ=значение через запятую",
+  "expected_output": {
+    "configStr": "lua{local parts = {}\nfor k, v in pairs(wf.vars.config) do\n  table.insert(parts, tostring(k) .. '=' .. tostring(v))\nend\nreturn table.concat(parts, ', ')}lua"
+  },
+  "patterns_used": ["table_iteration", "string_build", "wf_vars_direct"],
+  "difficulty": "medium"
+}

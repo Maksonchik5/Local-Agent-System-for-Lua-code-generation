@@ -14,7 +14,7 @@ def get_chat_model(
     model: Optional[str] = None,
     temperature: float = 0.2,
     num_ctx: int = 4096,
-    num_predict: int = 256,
+    num_predict: int = 1024,
     **kwargs,
 ):
     """

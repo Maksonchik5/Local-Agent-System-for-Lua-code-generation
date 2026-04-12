@@ -1,0 +1,20 @@
+{
+  "id": "17_array_sum",
+  "title": "Сумма элементов массива",
+  "description": "Вычисление суммы числовых значений в массиве",
+  "keywords": ["сумма", "sum", "сложи", "итого", "total", "агрегат", "aggregate", "числа"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "prices": [100, 200, 50, 75]
+      }
+    }
+  },
+  "user_request": "Вычисли сумму всех цен в массиве prices",
+  "expected_output": {
+    "total": "lua{local total = 0\nfor _, price in ipairs(wf.vars.prices) do\n  total = total + price\nend\nreturn total}lua"
+  },
+  "patterns_used": ["array_aggregation", "math_sum", "wf_vars_direct"],
+  "difficulty": "easy"
+}
