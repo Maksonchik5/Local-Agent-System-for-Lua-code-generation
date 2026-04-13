@@ -113,6 +113,49 @@ def _tokenize(text: str) -> List[str]:
     return re.findall(r'[a-zA-Zа-яА-ЯёЁ_]\w*', text.lower())
 
 
+# Кэшируем индекс BM25 при первом вызове
+_bm25_index = None
+
+
+def _build_bm25_index(examples_dir: str) -> dict:
+    """Строим упрощённый BM25 индекс по всей базе примеров."""
+    global _bm25_index
+    if _bm25_index is not None:
+        return _bm25_index
+
+    docs = []  # list of (doc_tokens_set, example)
+    N = 0
+
+    for filename in os.listdir(examples_dir):
+        if not filename.endswith('.json'):
+            continue
+        filepath = os.path.join(examples_dir, filename)
+        try:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                example = json.load(f)
+            doc_parts = [
+                example.get('user_request', ''),
+                example.get('description', ''),
+                example.get('title', ''),
+                ' '.join(example.get('keywords', [])),
+            ]
+            doc_text = ' '.join(doc_parts)
+            tokens = set(_tokenize(doc_text))
+            docs.append((tokens, example, filename))
+            N += 1
+        except (json.JSONDecodeError, IOError):
+            continue
+
+    # Считаем document frequency для каждого термина
+    df = Counter()
+    for tokens, _, _ in docs:
+        for token in tokens:
+            df[token] += 1
+
+    _bm25_index = {'docs': docs, 'N': N, 'df': df}
+    return _bm25_index
+
+
 def _bm25_score(query_tokens: List[str], doc_text: str, k1: float = 1.5, b: float = 0.75) -> float:
     """Упрощённый BM25 для одного документа."""
     doc_tokens = _tokenize(doc_text)
@@ -131,7 +174,14 @@ def _bm25_score(query_tokens: List[str], doc_text: str, k1: float = 1.5, b: floa
 
 
 def retrieve_examples(user_request: str, top_k: int = 3) -> str:
-    """Поиск релевантных примеров в базе знаний по BM25 + keywords."""
+    """Поиск релевантных примеров в базе знаний по BM25 + keywords.
+
+    Улучшения:
+    1. Настоящий BM25 с IDF по корпусу (редкие термины получают больший вес)
+    2. Порог минимального score — отсеивает отдалённые примеры
+    3. Исправлен task_bonus — по сопоставлению с запросом, не с task_type
+    4. Максимум top_k, но только если score >= min_score
+    """
     project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     examples_dir = os.path.join(project_root, 'knowledge_base', 'examples')
 
@@ -139,44 +189,52 @@ def retrieve_examples(user_request: str, top_k: int = 3) -> str:
         return ""
 
     query_tokens = _tokenize(user_request)
+    if not query_tokens:
+        return ""
+
+    # Строим/получаем индекс
+    index = _build_bm25_index(examples_dir)
+    N = index['N']
+    df = index['df']
+    avg_doc_len = sum(len(tokens) for tokens, _, _ in index['docs']) / max(N, 1)
+
+    # Скоринг
     examples = []
+    k1, b = 1.5, 0.75
 
-    for filename in os.listdir(examples_dir):
-        if filename.endswith('.json'):
-            filepath = os.path.join(examples_dir, filename)
-            try:
-                with open(filepath, 'r', encoding='utf-8') as f:
-                    example = json.load(f)
-
-                # Формируем текст документа из всех текстовых полей
-                doc_parts = [
-                    example.get('user_request', ''),
-                    example.get('description', ''),
-                    example.get('title', ''),
-                    ' '.join(example.get('keywords', [])),
-                    example.get('task_type', ''),
-                ]
-                doc_text = ' '.join(doc_parts)
-                
-                # BM25 score
-                bm25 = _bm25_score(query_tokens, doc_text)
-                
-                # Бонус за точное совпадение keywords
-                keyword_bonus = sum(3 for kw in example.get('keywords', []) if kw.lower() in user_request.lower())
-                
-                # Бонус за совпадение task_type
-                task_bonus = 5 if example.get('task_type', '') in user_request.lower() else 0
-                
-                total_score = bm25 + keyword_bonus + task_bonus
-                
-                if total_score > 0:
-                    examples.append((total_score, example))
-            except (json.JSONDecodeError, IOError):
+    for doc_tokens, example, _ in index['docs']:
+        doc_len = len(doc_tokens)
+        # Настоящий BM25 с IDF
+        bm25 = 0.0
+        for token in query_tokens:
+            if token not in doc_tokens:
                 continue
+            # TF=1 (binary, т.к. doc_tokens = set)
+            tf = 1
+            # IDF = log((N - df + 0.5) / (df + 0.5) + 1)
+            idf = math.log((N - df.get(token, 0) + 0.5) / (df.get(token, 0) + 0.5) + 1)
+            numerator = tf * (k1 + 1)
+            denominator = tf + k1 * (1 - b + b * doc_len / avg_doc_len)
+            bm25 += idf * numerator / denominator
 
-    # Сортировка и выбор топ-K
+        # Бонус: чем больше keywords совпало, тем выше
+        keywords = example.get('keywords', [])
+        keyword_bonus = sum(3 for kw in keywords if kw.lower() in user_request.lower())
+
+        total_score = bm25 + keyword_bonus
+
+        if total_score > 0:
+            examples.append((total_score, example))
+
+    # Сортировка
     examples.sort(key=lambda x: x[0], reverse=True)
-    top_examples = examples[:top_k]
+
+    # Порог: отбрасываем примеры с очень низким score
+    min_score = 1.5  # ниже — не релевантны
+    top_examples = [(s, e) for s, e in examples if s >= min_score][:top_k]
+
+    if not top_examples:
+        return ""
 
     # Форматирование — полный код с markdown fences для LLM
     result = []

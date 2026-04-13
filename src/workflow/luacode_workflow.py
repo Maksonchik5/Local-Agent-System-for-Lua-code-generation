@@ -240,8 +240,9 @@ def generate_code_node(state: LuaWorkflowState) -> dict:
     if has_nil:
         nil_hint = (
             "\n\n⚠️ CRITICAL: Input data contains NULL/None values in arrays."
-            "\n• DO NOT use ipairs() — it STOPS at the first nil."
-            "\n  Use: for i = 1, #arr do local v = arr[i]; if v ~= nil then ... end end"
+            "\nipairs() STOPS at the first nil — elements after nil will be LOST."
+            "\n  WRONG: for _, tag in ipairs(tags) do ... end  -- stops at nil, misses 'vip'!"
+            "\n  RIGHT: for i = 1, #tags do local tag = tags[i]; if tag ~= nil and type(tag) == 'string' then ... end end"
         )
 
     system_prompt = """You are a Lua 5.5 expert for a LowCode workflow platform.
