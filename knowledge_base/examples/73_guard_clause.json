@@ -1,0 +1,20 @@
+{
+  "id": "73_guard_clause",
+  "title": "Guard clauses: ранний return при невалидных данных",
+  "description": "Использование guard clauses (ранних возвратов) для валидации входных данных вместо вложенных if",
+  "keywords": ["guard", "ранний return", "валидация", "быстрый выход", "проверка", "nil check"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "userInput": null
+      }
+    }
+  },
+  "user_request": "Если userInput nil или пустая строка - верни 'Нет данных', иначе верни userInput в верхнем регистре",
+  "expected_output": {
+    "processed": "lua{local input = wf.vars.userInput\nif input == nil then\n  return 'Нет данных'\nend\nif input == '' then\n  return 'Нет данных'\nend\nreturn string.upper(input)}lua"
+  },
+  "patterns_used": ["guard_clause", "early_return", "nil_check", "string_upper", "wf_vars_direct"],
+  "difficulty": "medium"
+}

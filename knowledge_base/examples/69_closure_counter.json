@@ -1,0 +1,20 @@
+{
+  "id": "69_closure_counter",
+  "title": "Замыкание: создание счётчика",
+  "description": "Создание функции-замыкания, которая сохраняет состояние между вызовами",
+  "keywords": ["замыкание", "closure", "счётчик", "counter", "состояние", "функция возвращает функцию"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "startValue": 0
+      }
+    }
+  },
+  "user_request": "Создай функцию-счётчик, начинающую с startValue, и вызови её 3 раза",
+  "expected_output": {
+    "counter": "lua{local function createCounter(start)\n  local count = start\n  return function()\n    count = count + 1\n    return count\n  end\nend\nlocal counter = createCounter(wf.vars.startValue)\ncounter()\ncounter()\nreturn counter()}lua"
+  },
+  "patterns_used": ["closure", "local_function", "state_preservation", "wf_vars_direct"],
+  "difficulty": "hard"
+}

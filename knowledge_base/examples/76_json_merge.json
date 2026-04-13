@@ -1,0 +1,28 @@
+{
+  "id": "76_json_merge",
+  "title": "Объединение двух JSON-объектов (merge/patch)",
+  "description": "Слияние двух таблиц с приоритетом второй (patch поверх base)",
+  "keywords": ["merge", "объединение", "слияние", "patch", "json merge", "обнови", "наложи"],
+  "task_type": "json_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "base": {
+          "name": "Alice",
+          "age": 30,
+          "city": "Moscow"
+        },
+        "patch": {
+          "age": 31,
+          "email": "alice@example.com"
+        }
+      }
+    }
+  },
+  "user_request": "Объедини base и patch, значения из patch должны перезаписать base",
+  "expected_output": {
+    "merged": "lua{local result = {}\nfor k, v in pairs(wf.vars.base) do\n  result[k] = v\nend\nfor k, v in pairs(wf.vars.patch) do\n  result[k] = v\nend\nreturn result}lua"
+  },
+  "patterns_used": ["json_merge", "table_iteration", "table_copy", "wf_vars_direct"],
+  "difficulty": "medium"
+}

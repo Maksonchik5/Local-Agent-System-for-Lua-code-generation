@@ -1,0 +1,21 @@
+{
+  "id": "83_string_word_wrap",
+  "title": "Перенос слов по заданной ширине",
+  "description": "Разбиение длинной строки на строки заданной максимальной длины с переносом по пробелам",
+  "keywords": ["word wrap", "перенос", "длина строки", "max length", "разбиение", "wrap"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "This is a very long text that needs to be wrapped at a certain width",
+        "maxWidth": 20
+      }
+    }
+  },
+  "user_request": "Разбей text на строки длиной не более maxWidth с переносом по пробелам",
+  "expected_output": {
+    "wrapped": "lua{local text = wf.vars.text\nlocal maxWidth = wf.vars.maxWidth\nlocal lines = _utils.array.new()\nlocal currentLine = ''\nfor word in string.gmatch(text, '%S+') do\n  if #currentLine + #word + 1 > maxWidth then\n    table.insert(lines, currentLine)\n    currentLine = word\n  else\n    if currentLine == '' then\n      currentLine = word\n    else\n      currentLine = currentLine .. ' ' .. word\n    end\n  end\nend\nif currentLine ~= '' then\n  table.insert(lines, currentLine)\nend\nreturn lines}lua"
+  },
+  "patterns_used": ["word_wrap", "string_gmatch", "array_creation", "wf_vars_direct"],
+  "difficulty": "hard"
+}

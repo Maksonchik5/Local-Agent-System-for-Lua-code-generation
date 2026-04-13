@@ -1,0 +1,24 @@
+{
+  "id": "77_array_sort_custom",
+  "title": "Сортировка массива с кастомным компаратором",
+  "description": "Сортировка массива таблиц по значению указанного поля через table.sort",
+  "keywords": ["сортировка", "sort", "table.sort", "компаратор", "по полю", "порядок", "отсортируй"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "products": [
+          {"name": "Laptop", "price": 1000},
+          {"name": "Phone", "price": 500},
+          {"name": "Tablet", "price": 750}
+        ]
+      }
+    }
+  },
+  "user_request": "Отсортируй products по price по возрастанию",
+  "expected_output": {
+    "sorted": "lua{local products = wf.vars.products\ntable.sort(products, function(a, b)\n  return a.price < b.price\nend)\nreturn products}lua"
+  },
+  "patterns_used": ["custom_sort", "table_sort", "comparator", "wf_vars_direct"],
+  "difficulty": "medium"
+}

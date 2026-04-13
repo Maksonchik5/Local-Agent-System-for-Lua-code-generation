@@ -1,0 +1,21 @@
+{
+  "id": "51_array_zip",
+  "title": "Объединение двух массивов попарно (zip)",
+  "description": "Создание массива пар из двух массивов одинаковой длины",
+  "keywords": ["zip", "попарно", "объедини", "пары", "кортежи", "соедини", "связка"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "keys": ["name", "age", "city"],
+        "values": ["Alice", 30, "Moscow"]
+      }
+    }
+  },
+  "user_request": "Создай массив пар из keys и values (zip)",
+  "expected_output": {
+    "zipped": "lua{local result = _utils.array.new()\nlocal len = math.min(#wf.vars.keys, #wf.vars.values)\nfor i = 1, len do\n  table.insert(result, {key = wf.vars.keys[i], value = wf.vars.values[i]})\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_zip", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

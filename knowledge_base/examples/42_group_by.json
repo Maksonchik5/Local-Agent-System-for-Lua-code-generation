@@ -1,0 +1,25 @@
+{
+  "id": "42_group_by",
+  "title": "Группировка массива по ключу",
+  "description": "Группировка элементов массива по значению указанного поля (SQL-like GROUP BY)",
+  "keywords": ["группировка", "group", "group by", "ключ", "категория", "категоризация", "сгруппируй", "разбей по группам"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "employees": [
+          {"name": "Alice", "department": "IT"},
+          {"name": "Bob", "department": "HR"},
+          {"name": "Charlie", "department": "IT"},
+          {"name": "Diana", "department": "HR"}
+        ]
+      }
+    }
+  },
+  "user_request": "Сгруппируй сотрудников по department",
+  "expected_output": {
+    "grouped": "lua{local groups = {}\nfor _, emp in ipairs(wf.vars.employees) do\n  local dept = emp.department\n  if not groups[dept] then\n    groups[dept] = _utils.array.new()\n  end\n  table.insert(groups[dept], emp)\nend\nreturn groups}lua"
+  },
+  "patterns_used": ["group_by", "array_creation", "nested_iteration", "wf_vars_direct"],
+  "difficulty": "hard"
+}

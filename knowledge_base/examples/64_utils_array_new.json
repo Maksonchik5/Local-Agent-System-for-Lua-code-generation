@@ -1,0 +1,20 @@
+{
+  "id": "64_utils_array_new",
+  "title": "Создание нового массива через _utils.array.new()",
+  "description": "Правильное создание нового массива с использованием _utils.array.new() вместо {} для совместимости с LowCode",
+  "keywords": ["_utils.array.new", "новый массив", "создай массив", "объяви массив", "array.new", "инициализация массива"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [10, 20, 30]
+      }
+    }
+  },
+  "user_request": "Создай новый массив и добавь в него все элементы items, умноженные на 2",
+  "expected_output": {
+    "doubled": "lua{local result = _utils.array.new()\nfor _, item in ipairs(wf.vars.items) do\n  table.insert(result, item * 2)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_creation", "utils_array_new", "array_map", "wf_vars_direct"],
+  "difficulty": "easy"
+}

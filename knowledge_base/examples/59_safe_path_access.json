@@ -1,0 +1,27 @@
+{
+  "id": "59_safe_path_access",
+  "title": "Безопасный доступ по динамическому пути",
+  "description": "Получение значения из вложенной таблицы по строковому пути вида 'a.b.c' с защитой от nil",
+  "keywords": ["путь", "path", "динамический", "безопасный", "доступ", "вложенный", "a.b.c", "точечная нотация"],
+  "task_type": "nested_objects",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "data": {
+          "user": {
+            "profile": {
+              "email": "alice@example.com"
+            }
+          }
+        },
+        "path": "user.profile.email"
+      }
+    }
+  },
+  "user_request": "Безопасно получи значение из data по пути path",
+  "expected_output": {
+    "value": "lua{local function getByPath(root, pathStr)\n  local keys = {}\n  for key in string.gmatch(pathStr, '[^.]+') do\n    table.insert(keys, key)\n  end\n  local current = root\n  for _, k in ipairs(keys) do\n    if type(current) ~= \"table\" then\n      return nil\n    end\n    current = current[k]\n  end\n  return current\nend\nreturn getByPath(wf.vars.data, wf.vars.path)}lua"
+  },
+  "patterns_used": ["path_based_access", "safe_nested_access", "string_gmatch", "local_function", "wf_vars_direct"],
+  "difficulty": "hard"
+}

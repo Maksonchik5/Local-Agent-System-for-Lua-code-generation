@@ -1,0 +1,20 @@
+{
+  "id": "50_array_partition",
+  "title": "Разделение массива на два по условию",
+  "description": "Разделение массива на два массива: элементы, удовлетворяющие условию и не удовлетворяющие ему",
+  "keywords": ["раздели", "partition", "разделение", "два массива", "фильтр", "условие", "четные", "нечетные"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "numbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      }
+    }
+  },
+  "user_request": "Раздели numbers на два массива: четные и нечетные",
+  "expected_output": {
+    "partitioned": "lua{local evens = _utils.array.new()\nlocal odds = _utils.array.new()\nfor _, num in ipairs(wf.vars.numbers) do\n  if num % 2 == 0 then\n    table.insert(evens, num)\n  else\n    table.insert(odds, num)\n  end\nend\nreturn {evens = evens, odds = odds}}lua"
+  },
+  "patterns_used": ["array_partition", "array_creation", "conditional_logic", "wf_vars_direct"],
+  "difficulty": "medium"
+}

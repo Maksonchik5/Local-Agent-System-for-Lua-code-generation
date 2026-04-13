@@ -1,0 +1,21 @@
+{
+  "id": "41_error_handling",
+  "title": "Безопасное выполнение кода с обработкой ошибок",
+  "description": "Использование pcall для безопасного выполнения кода с перехватом ошибок и возвратом значения по умолчанию",
+  "keywords": ["ошибка", "error", "pcall", "безопасно", "перехват", "обработка", "try", "catch", "exception", "защита"],
+  "task_type": "error_handling",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "riskyValue": null,
+        "defaultValue": 0
+      }
+    }
+  },
+  "user_request": "Безопасно преобразуй riskyValue в число, если ошибка - верни defaultValue",
+  "expected_output": {
+    "safeNumber": "lua{local success, result = pcall(function()\n  return tonumber(wf.vars.riskyValue)\nend)\nif success and result then\n  return result\nend\nreturn wf.vars.defaultValue}lua"
+  },
+  "patterns_used": ["pcall", "error_handling", "fallback_value", "wf_vars_direct"],
+  "difficulty": "medium"
+}

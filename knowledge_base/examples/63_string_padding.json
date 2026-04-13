@@ -1,0 +1,22 @@
+{
+  "id": "63_string_padding",
+  "title": "Выравнивание строки до заданной длины (padding)",
+  "description": "Добавление символов в начало или конец строки для достижения заданной длины",
+  "keywords": ["padding", "выравнивание", "дополни", "длина", "pad", "заполнитель", "нули", "leading zeros"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "code": "42",
+        "targetLength": 6,
+        "padChar": "0"
+      }
+    }
+  },
+  "user_request": "Дополни code нулями слева до длины targetLength",
+  "expected_output": {
+    "padded": "lua{local s = tostring(wf.vars.code)\nlocal targetLen = wf.vars.targetLength\nlocal pad = wf.vars.padChar or ' '\nwhile #s < targetLen do\n  s = pad .. s\nend\nreturn s}lua"
+  },
+  "patterns_used": ["string_padding", "while_loop", "wf_vars_direct"],
+  "difficulty": "easy"
+}

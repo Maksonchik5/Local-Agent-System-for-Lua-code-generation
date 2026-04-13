@@ -1,0 +1,20 @@
+{
+  "id": "75_array_unique_count",
+  "title": "Подсчёт количества уникальных элементов",
+  "description": "Определение количества уникальных значений в массиве",
+  "keywords": ["уникальные", "unique", "количество", "count distinct", "подсчёт", "distinct", "сколько уникальных"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "categories": ["electronics", "books", "electronics", "clothing", "books", "books"]
+      }
+    }
+  },
+  "user_request": "Посчитай количество уникальных категорий в categories",
+  "expected_output": {
+    "uniqueCount": "lua{local uniqueSet = {}\nfor _, cat in ipairs(wf.vars.categories) do\n  uniqueSet[cat] = true\nend\nlocal count = 0\nfor _ in pairs(uniqueSet) do\n  count = count + 1\nend\nreturn count}lua"
+  },
+  "patterns_used": ["unique_count", "lookup_table", "table_iteration", "wf_vars_direct"],
+  "difficulty": "easy"
+}

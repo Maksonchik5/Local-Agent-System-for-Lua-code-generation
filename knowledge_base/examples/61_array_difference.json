@@ -1,0 +1,21 @@
+{
+  "id": "61_array_difference",
+  "title": "Разность двух массивов",
+  "description": "Поиск элементов, которые есть в первом массиве, но отсутствуют во втором",
+  "keywords": ["разность", "difference", "отличие", "исключи", "различия", "минус", "без"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "all": [1, 2, 3, 4, 5, 6],
+        "exclude": [2, 4, 6]
+      }
+    }
+  },
+  "user_request": "Верни элементы из all, которых нет в exclude",
+  "expected_output": {
+    "diff": "lua{local excludeSet = {}\nfor _, v in ipairs(wf.vars.exclude) do\n  excludeSet[v] = true\nend\nlocal result = _utils.array.new()\nfor _, v in ipairs(wf.vars.all) do\n  if not excludeSet[v] then\n    table.insert(result, v)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_difference", "lookup_table", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "65_utils_array_markasarray",
+  "title": "Объявление переменной массивом через _utils.array.markAsArray()",
+  "description": "Использование _utils.array.markAsArray() для объявления существующей переменной как массива для корректной работы в LowCode",
+  "keywords": ["_utils.array.markAsArray", "объяви массив", "пометь как массив", "markAsArray", "тип массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "rawData": ["apple", "banana", "cherry"]
+      }
+    }
+  },
+  "user_request": "Объяви rawData как массив и верни его",
+  "expected_output": {
+    "arrayData": "lua{_utils.array.markAsArray(wf.vars.rawData)\nreturn wf.vars.rawData}lua"
+  },
+  "patterns_used": ["utils_array_markasarray", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "84_array_flatten_deep",
+  "title": "Глубокое разворачивание многоуровневого массива",
+  "description": "Рекурсивное разворачивание массива произвольной глубины в плоский массив",
+  "keywords": ["flatten deep", "многоуровневый", "рекурсия", "глубокий", "вложенный массив", "рекурсивный"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "deepNested": [1, [2, [3, [4, 5]], 6], 7]
+      }
+    }
+  },
+  "user_request": "Разверни deepNested в плоский массив любой глубины вложенности",
+  "expected_output": {
+    "flat": "lua{local function flatten(arr)\n  local result = _utils.array.new()\n  for _, item in ipairs(arr) do\n    if type(item) == 'table' then\n      local sub = flatten(item)\n      for _, v in ipairs(sub) do\n        table.insert(result, v)\n      end\n    else\n      table.insert(result, item)\n    end\n  end\n  return result\nend\nreturn flatten(wf.vars.deepNested)}lua"
+  },
+  "patterns_used": ["deep_flatten", "recursion", "array_creation", "nested_iteration", "wf_vars_direct"],
+  "difficulty": "hard"
+}

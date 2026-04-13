@@ -1,0 +1,21 @@
+{
+  "id": "66_initvariables_access",
+  "title": "Прямой доступ к переменным инициализации через wf.initVariables",
+  "description": "Получение значений, переданных при запуске схемы, через wf.initVariables (не wf.vars)",
+  "keywords": ["wf.initVariables", "инициализация", "запуск", "variables", "начальные", "входные параметры"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "initVariables": {
+        "configValue": "production",
+        "maxRetries": 3
+      }
+    }
+  },
+  "user_request": "Верни значение maxRetries из начальных переменных",
+  "expected_output": {
+    "retries": "lua{return wf.initVariables.maxRetries}lua"
+  },
+  "patterns_used": ["wf_initVariables", "direct_access"],
+  "difficulty": "easy"
+}

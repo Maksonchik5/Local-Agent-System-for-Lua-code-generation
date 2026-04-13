@@ -1,0 +1,20 @@
+{
+  "id": "44_json_parse",
+  "title": "Парсинг JSON строки",
+  "description": "Разбор JSON строки в Lua таблицу с обработкой ошибок через pcall",
+  "keywords": ["парсинг", "json", "parse", "строка", "таблица", "разбор", "decode", "преобразуй"],
+  "task_type": "json_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "jsonString": "{\"name\": \"Alice\", \"age\": 30}"
+      }
+    }
+  },
+  "user_request": "Распарси jsonString в таблицу, если ошибка - верни nil",
+  "expected_output": {
+    "parsed": "lua{local success, result = pcall(function()\n  if type(wf.vars.jsonString) == \"string\" then\n    return load('return ' .. wf.vars.jsonString)()\n  end\n  return nil\nend)\nif success then\n  return result\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["json_parse", "pcall", "error_handling", "wf_vars_direct"],
+  "difficulty": "hard"
+}

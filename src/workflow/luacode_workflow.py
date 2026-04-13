@@ -42,7 +42,6 @@ class LuaWorkflowState(TypedDict):
     # Clarifier state
     clarification_needed: NotRequired[bool]
     clarification_question: NotRequired[str]
-    clarification_answer: NotRequired[str]
     
     # Metrics
     generation_time_ms: NotRequired[float]
@@ -77,7 +76,6 @@ def parse_input_node(state: LuaWorkflowState) -> dict:
         "iterations_log": log,
         "clarification_needed": False,
         "clarification_question": "",
-        "clarification_answer": state.get('clarification_answer', ''),
     }
 
 
@@ -93,17 +91,6 @@ def clarify_request_node(state: LuaWorkflowState) -> dict:
     """
     user_request = state['user_request']
     context_json = state.get('context_json', {}) or {}
-    clarification_answer = state.get('clarification_answer', '')
-
-    # If user already answered a previous clarification — merge and proceed
-    if clarification_answer and clarification_answer.strip():
-        enhanced = f"{user_request}\n\nClarification answer: {clarification_answer.strip()}"
-        log = state.get('iterations_log', []) + [{"step": "clarify", "decision": "answered", "answer": clarification_answer[:80]}]
-        return {
-            "user_request": enhanced,
-            "clarification_needed": False,
-            "iterations_log": log,
-        }
 
     # Ask model to decide if clarification is needed
     system_prompt = """You evaluate code generation requests for clarity.
@@ -403,7 +390,6 @@ def run_lua_workflow(
         "retry_count": 0,
         "max_retries": max_retries,
         "is_valid": False,
-        "clarification_answer": "",
     }
 
     result = graph.invoke(initial_state)

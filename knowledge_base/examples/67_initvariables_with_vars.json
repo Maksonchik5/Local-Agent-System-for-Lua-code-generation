@@ -1,0 +1,23 @@
+{
+  "id": "67_initvariables_with_vars",
+  "title": "Комбинирование wf.initVariables и wf.vars",
+  "description": "Использование одновременно начальных переменных и переменных workflow для вычислений",
+  "keywords": ["wf.initVariables", "wf.vars", "комбинируй", "оба", "начальные", "текущие"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "initVariables": {
+        "multiplier": 10
+      },
+      "vars": {
+        "baseValue": 5
+      }
+    }
+  },
+  "user_request": "Умножь baseValue на multiplier из начальных переменных",
+  "expected_output": {
+    "result": "lua{return wf.vars.baseValue * wf.initVariables.multiplier}lua"
+  },
+  "patterns_used": ["wf_initVariables", "wf_vars_direct", "math_operations"],
+  "difficulty": "easy"
+}

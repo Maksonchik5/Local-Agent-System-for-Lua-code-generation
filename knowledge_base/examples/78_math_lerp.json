@@ -1,0 +1,22 @@
+{
+  "id": "78_math_lerp",
+  "title": "Линейная интерполяция (lerp)",
+  "description": "Вычисление промежуточного значения между двумя числами по коэффициенту t",
+  "keywords": ["lerp", "интерполяция", "промежуточный", "коэффициент", "blend", "смешивание"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "start": 100,
+        "end": 200,
+        "t": 0.3
+      }
+    }
+  },
+  "user_request": "Вычисли линейную интерполяцию между start и end по коэффициенту t",
+  "expected_output": {
+    "lerped": "lua{local start = wf.vars.startValue\nlocal finish = wf.vars.endValue\nlocal t = wf.vars.t\nreturn start + (finish - start) * t}lua"
+  },
+  "patterns_used": ["lerp", "linear_interpolation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "79_string_extract_urls",
+  "title": "Извлечение URL из текста",
+  "description": "Поиск и извлечение всех URL-адресов из строки через string.gmatch",
+  "keywords": ["url", "ссылка", "извлечение", "extract", "gmatch", "найди все ссылки"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "Visit https://example.com or http://test.org for more info"
+      }
+    }
+  },
+  "user_request": "Извлеки все URL из text",
+  "expected_output": {
+    "urls": "lua{local result = _utils.array.new()\nfor url in string.gmatch(wf.vars.text, 'https?://[^%s]+') do\n  table.insert(result, url)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["url_extraction", "string_gmatch", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "71_repeat_until",
+  "title": "Цикл repeat...until: поиск значения",
+  "description": "Использование цикла repeat...until...end для поиска первого элемента, удовлетворяющего условию",
+  "keywords": ["repeat", "until", "цикл", "поиск", "найди первый", "индекс"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "numbers": [3, 7, 2, 9, 5, 11, 4]
+      }
+    }
+  },
+  "user_request": "Найди индекс первого числа в numbers, которое больше 8",
+  "expected_output": {
+    "index": "lua{local nums = wf.vars.numbers\nlocal i = 1\nrepeat\n  if nums[i] > 8 then\n    return i\n  end\n  i = i + 1\nuntil i > #nums\nreturn nil}lua"
+  },
+  "patterns_used": ["repeat_until", "array_access", "wf_vars_direct"],
+  "difficulty": "medium"
+}

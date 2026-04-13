@@ -1,0 +1,18 @@
+{
+  "id": "89_os_date_format",
+  "title": "Форматирование текущего времени через os.date",
+  "description": "Получение и форматирование текущей даты/времени через os.date",
+  "keywords": ["os.date", "текущее время", "now", "дата сейчас", "os.time", "timestamp"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {}
+    }
+  },
+  "user_request": "Верни текущую дату в формате 'DD.MM.YYYY HH:MM:SS'",
+  "expected_output": {
+    "now": "lua{return os.date('%d.%m.%Y %H:%M:%S')}lua"
+  },
+  "patterns_used": ["os_date", "time_formatting", "wf_vars_direct"],
+  "difficulty": "easy"
+}

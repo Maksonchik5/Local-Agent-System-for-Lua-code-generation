@@ -1,0 +1,26 @@
+{
+  "id": "72_multi_step_complexный",
+  "title": "Многошаговая обработка: фильтрация + группировка + агрегация",
+  "description": "Комплексный сценарий: фильтрация массива, группировка по полю и вычисление суммы в каждой группе",
+  "keywords": ["многошаговый", "комплексный", "фильтрация", "группировка", "агрегация", "pipeline", "конвейер"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "orders": [
+          {"id": 1, "status": "completed", "amount": 100, "category": "electronics"},
+          {"id": 2, "status": "pending", "amount": 50, "category": "books"},
+          {"id": 3, "status": "completed", "amount": 200, "category": "electronics"},
+          {"id": 4, "status": "completed", "amount": 30, "category": "books"},
+          {"id": 5, "status": "cancelled", "amount": 150, "category": "electronics"}
+        ]
+      }
+    }
+  },
+  "user_request": "Отфильтруй только completed заказы, сгруппируй по category и посчитай сумму в каждой группе",
+  "expected_output": {
+    "totals": "lua{local orders = wf.vars.orders\nlocal groups = {}\nfor _, order in ipairs(orders) do\n  if order.status == \"completed\" then\n    local cat = order.category\n    if not groups[cat] then\n      groups[cat] = 0\n    end\n    groups[cat] = groups[cat] + order.amount\n  end\nend\nreturn groups}lua"
+  },
+  "patterns_used": ["filter", "group_by", "aggregation", "multi_step", "wf_vars_direct"],
+  "difficulty": "hard"
+}

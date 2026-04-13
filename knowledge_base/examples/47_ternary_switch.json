@@ -1,0 +1,21 @@
+{
+  "id": "47_ternary_switch",
+  "title": "Тернарное условие и switch через таблицу",
+  "description": "Реализация тернарного оператора и switch-case через таблицу-маппинг (идиоматичный Lua вместо elseif)",
+  "keywords": ["тернарный", "switch", "case", "выбор", "таблица-маппинг", "lookup", "condition", "условие", "if"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "status": "pending",
+        "isActive": true
+      }
+    }
+  },
+  "user_request": "Верни русский перевод статуса: 'pending' -> 'В ожидании', 'active' -> 'Активен', 'done' -> 'Завершено', иначе 'Неизвестно'",
+  "expected_output": {
+    "statusText": "lua{local statusMap = {\n  pending = 'В ожидании',\n  active = 'Активен',\n  done = 'Завершено'\n}\nlocal status = wf.vars.status\nreturn statusMap[status] or 'Неизвестно'}lua"
+  },
+  "patterns_used": ["table_lookup", "switch_pattern", "ternary", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "49_array_pagination",
+  "title": "Постраничная разбивка массива",
+  "description": "Извлечение подмножества элементов массива для указанной страницы (pagination/slice)",
+  "keywords": ["страница", "pagination", "slice", "чанк", "разбиение", "порция", "лимит", "offset", "лимит"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "allItems": [
+          {"id": 1, "name": "Item 1"},
+          {"id": 2, "name": "Item 2"},
+          {"id": 3, "name": "Item 3"},
+          {"id": 4, "name": "Item 4"},
+          {"id": 5, "name": "Item 5"},
+          {"id": 6, "name": "Item 6"},
+          {"id": 7, "name": "Item 7"},
+          {"id": 8, "name": "Item 8"},
+          {"id": 9, "name": "Item 9"},
+          {"id": 10, "name": "Item 10"}
+        ],
+        "pageNum": 2,
+        "pageSize": 3
+      }
+    }
+  },
+  "user_request": "Верни элементы для страницы pageNum с размером pageSize из allItems",
+  "expected_output": {
+    "page": "lua{local items = wf.vars.allItems\nlocal page = wf.vars.pageNum\nlocal size = wf.vars.pageSize\nlocal startIndex = (page - 1) * size + 1\nlocal endIndex = math.min(startIndex + size - 1, #items)\nlocal result = _utils.array.new()\nfor i = startIndex, endIndex do\n  table.insert(result, items[i])\nend\nreturn result}lua"
+  },
+  "patterns_used": ["pagination", "array_slice", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

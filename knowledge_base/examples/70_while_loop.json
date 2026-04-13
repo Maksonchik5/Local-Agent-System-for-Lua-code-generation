@@ -1,0 +1,20 @@
+{
+  "id": "70_while_loop",
+  "title": "Цикл while: суммирование до условия",
+  "description": "Использование цикла while...do...end для суммирования чисел до достижения порога",
+  "keywords": ["while", "цикл", "суммирование", "порог", "до", "пока"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "threshold": 100
+      }
+    }
+  },
+  "user_request": "Суммируй натуральные числа 1+2+3+... пока сумма не превысит threshold",
+  "expected_output": {
+    "sum": "lua{local sum = 0\nlocal i = 1\nwhile sum + i <= wf.vars.threshold do\n  sum = sum + i\n  i = i + 1\nend\nreturn sum}lua"
+  },
+  "patterns_used": ["while_loop", "accumulator", "wf_vars_direct"],
+  "difficulty": "medium"
+}

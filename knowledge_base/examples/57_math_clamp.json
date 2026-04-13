@@ -1,0 +1,22 @@
+{
+  "id": "57_math_clamp",
+  "title": "Ограничение числа в диапазоне (clamp)",
+  "description": "Ограничение значения числа в заданном диапазоне [min, max]",
+  "keywords": ["clamp", "ограничь", "диапазон", "min", "max", "предел", "граница", "диапазон"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "value": 150,
+        "minVal": 0,
+        "maxVal": 100
+      }
+    }
+  },
+  "user_request": "Ограничи value в диапазоне от minVal до maxVal",
+  "expected_output": {
+    "clamped": "lua{local val = wf.vars.value\nlocal minVal = wf.vars.minVal\nlocal maxVal = wf.vars.maxVal\nif val < minVal then\n  return minVal\nelseif val > maxVal then\n  return maxVal\nend\nreturn val}lua"
+  },
+  "patterns_used": ["clamp", "range_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}

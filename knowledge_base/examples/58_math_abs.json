@@ -1,0 +1,20 @@
+{
+  "id": "58_math_abs",
+  "title": "Модуль числа (абсолютное значение)",
+  "description": "Вычисление абсолютного значения числа без знака",
+  "keywords": ["модуль", "абсолютное", "abs", "без знака", "положительный", "число"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "delta": -42.5
+      }
+    }
+  },
+  "user_request": "Верни абсолютное значение delta",
+  "expected_output": {
+    "absDelta": "lua{local val = wf.vars.delta\nif val < 0 then\n  return -val\nend\nreturn val}lua"
+  },
+  "patterns_used": ["math_abs", "conditional_logic", "wf_vars_direct"],
+  "difficulty": "easy"
+}

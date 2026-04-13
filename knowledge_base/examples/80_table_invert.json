@@ -1,0 +1,24 @@
+{
+  "id": "80_table_invert",
+  "title": "Инверсия таблицы: ключи становятся значениями",
+  "description": "Создание обратной таблицы, где ключи и значения меняются местами для быстрого поиска",
+  "keywords": ["инверсия", "invert", "reverse lookup", "обратный", "ключ значение", "маппинг"],
+  "task_type": "type_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "codes": {
+          "RU": "Russia",
+          "US": "United States",
+          "DE": "Germany"
+        }
+      }
+    }
+  },
+  "user_request": "Создай обратную таблицу: страна -> код",
+  "expected_output": {
+    "reverseCodes": "lua{local result = {}\nfor code, country in pairs(wf.vars.codes) do\n  result[country] = code\nend\nreturn result}lua"
+  },
+  "patterns_used": ["table_invert", "table_iteration", "wf_vars_direct"],
+  "difficulty": "medium"
+}

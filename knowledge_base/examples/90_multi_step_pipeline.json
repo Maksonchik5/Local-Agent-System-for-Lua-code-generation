@@ -1,0 +1,26 @@
+{
+  "id": "90_multi_step_pipeline",
+  "title": "Пайплайн: фильтрация + маппинг + сортировка",
+  "description": "Многошаговая обработка: фильтрация, трансформация и сортировка массива",
+  "keywords": ["pipeline", "пайплайн", "фильтрация", "маппинг", "сортировка", "цепочка", "transformation"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "employees": [
+          {"name": "Alice", "salary": 80000, "dept": "IT"},
+          {"name": "Bob", "salary": 60000, "dept": "HR"},
+          {"name": "Charlie", "salary": 90000, "dept": "IT"},
+          {"name": "Diana", "salary": 70000, "dept": "IT"},
+          {"name": "Eve", "salary": 55000, "dept": "HR"}
+        ]
+      }
+    }
+  },
+  "user_request": "Отфильтруй сотрудников IT отдела, оставь только name и salary, отсортируй по salary убыванию",
+  "expected_output": {
+    "result": "lua{local result = _utils.array.new()\nfor _, emp in ipairs(wf.vars.employees) do\n  if emp.dept == 'IT' then\n    table.insert(result, {name = emp.name, salary = emp.salary})\n  end\nend\ntable.sort(result, function(a, b)\n  return a.salary > b.salary\nend)\nreturn result}lua"
+  },
+  "patterns_used": ["filter", "map", "custom_sort", "multi_step", "array_creation", "wf_vars_direct"],
+  "difficulty": "hard"
+}

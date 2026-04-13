@@ -1,0 +1,21 @@
+{
+  "id": "81_bitwise_operations",
+  "title": "Побитовые операции с bit32",
+  "description": "Использование библиотеки bit32 для побитовых операций (AND, OR, XOR, shifts)",
+  "keywords": ["bitwise", "bit32", "побитовый", "and", "or", "xor", "shift", "маска", "флаги"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "flags": 13,
+        "mask": 5
+      }
+    }
+  },
+  "user_request": "Примени маску mask к flags через побитовое AND",
+  "expected_output": {
+    "result": "lua{return bit32.band(wf.vars.flags, wf.vars.mask)}lua"
+  },
+  "patterns_used": ["bitwise_and", "bit32", "wf_vars_direct"],
+  "difficulty": "medium"
+}

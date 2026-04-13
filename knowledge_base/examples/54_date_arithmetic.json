@@ -1,0 +1,21 @@
+{
+  "id": "54_date_arithmetic",
+  "title": "Добавление дней к дате",
+  "description": "Вычисление новой даты путём добавления заданного количества дней к текущей дате",
+  "keywords": ["дата", "время", "добавь дни", "date", "arithmetic", "плюс дни", "через дней", "ос.date"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "initVariables": {
+        "startDate": "2024-01-15",
+        "daysToAdd": 30
+      }
+    }
+  },
+  "user_request": "Добавь daysToAdd дней к startDate и верни новый дата",
+  "expected_output": {
+    "newDate": "lua{local startDate = wf.initVariables.startDate\nlocal daysToAdd = wfinitVariables.daysToAdd\nlocal year, month, day = startDate:match('(%d+)-(%d+)-(%d+)')\nyear = tonumber(year)\nmonth = tonumber(month)\nday = tonumber(day)\nlocal time = os.time({year=year, month=month, day=day})\nlocal newTime = time + (daysToAdd * 86400)\nreturn os.date('%Y-%m-%d', newTime)}lua"
+  },
+  "patterns_used": ["date_arithmetic", "os_time", "string_parsing", "wf_initVariables"],
+  "difficulty": "hard"
+}

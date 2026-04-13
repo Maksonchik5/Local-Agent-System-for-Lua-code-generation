@@ -1,0 +1,20 @@
+{
+  "id": "74_string_pattern_match",
+  "title": "Проверка соответствия строки паттерну (Lua string.gmatch)",
+  "description": "Проверка, соответствует ли строка заданному паттерну Lua (email, телефон, и т.д.)",
+  "keywords": ["паттерн", "pattern", "gmatch", "соответствие", "email", "regex", "регулярка", "проверка формата"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "email": "user@example.com"
+      }
+    }
+  },
+  "user_request": "Проверь, является ли email корректным email-адресом (есть @ и точка)",
+  "expected_output": {
+    "isValid": "lua{local email = wf.vars.email\nif email and email:match('%w+@%w+%.%w+') then\n  return true\nend\nreturn false}lua"
+  },
+  "patterns_used": ["string_pattern_match", "string_match", "wf_vars_direct"],
+  "difficulty": "medium"
+}

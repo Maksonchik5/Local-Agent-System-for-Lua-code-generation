@@ -1,0 +1,24 @@
+{
+  "id": "55_object_validation",
+  "title": "Валидация обязательных полей объекта",
+  "description": "Проверка наличия и непустоты обязательных полей в объекте, возврат списка ошибок",
+  "keywords": ["валидация", "validation", "обязательный", "required", "проверка", "поля", "schema", "схема"],
+  "task_type": "validation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "user": {
+          "name": "",
+          "email": "alice@example.com",
+          "age": null
+        }
+      }
+    }
+  },
+  "user_request": "Проверь обязательные поля name, email, age в user. Верни список пустых",
+  "expected_output": {
+    "errors": "lua{local user = wf.vars.user\nlocal required = {'name', 'email', 'age'}\nlocal errors = _utils.array.new()\nfor _, field in ipairs(required) do\n  local val = user[field]\n  if val == nil or val == '' then\n    table.insert(errors, field)\n  end\nend\nreturn errors}lua"
+  },
+  "patterns_used": ["validation", "required_fields", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "60_array_some_every",
+  "title": "Проверка: хотя бы один / все элементы удовлетворяют условию",
+  "description": "Проверка массива на наличие хотя бы одного элемента или всех элементов, удовлетворяющих условию",
+  "keywords": ["хотя бы один", "все", "some", "every", "проверка", "условие", "положительный", "any"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "scores": [85, 92, 78, 95, 88]
+      }
+    }
+  },
+  "user_request": "Провери, все ли элементы scores больше 80",
+  "expected_output": {
+    "allAbove80": "lua{local allPass = true\nfor _, score in ipairs(wf.vars.scores) do\n  if score <= 80 then\n    allPass = false\n    break\n  end\nend\nreturn allPass}lua"
+  },
+  "patterns_used": ["array_every", "early_exit", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "82_array_first_last",
+  "title": "Получение первого и последнего элемента, удовлетворяющих условию",
+  "description": "Поиск первого и последнего элемента массива, удовлетворяющих заданному условию",
+  "keywords": ["первый", "последний", "find first", "find last", "условие", "matching"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "transactions": [
+          {"id": 1, "status": "success"},
+          {"id": 2, "status": "failed"},
+          {"id": 3, "status": "success"},
+          {"id": 4, "status": "pending"},
+          {"id": 5, "status": "success"}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди первую и последнюю успешную транзакцию (status == 'success')",
+  "expected_output": {
+    "firstSuccess": "lua{for _, tx in ipairs(wf.vars.transactions) do\n  if tx.status == 'success' then\n    return tx\n  end\nend\nreturn nil}lua",
+    "lastSuccess": "lua{local last = nil\nfor _, tx in ipairs(wf.vars.transactions) do\n  if tx.status == 'success' then\n    last = tx\n  end\nend\nreturn last}lua"
+  },
+  "patterns_used": ["find_first", "find_last", "array_iteration", "wf_vars_direct"],
+  "difficulty": "medium"
+}

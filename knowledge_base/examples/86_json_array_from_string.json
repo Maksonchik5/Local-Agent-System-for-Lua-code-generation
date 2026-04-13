@@ -1,0 +1,20 @@
+{
+  "id": "86_json_array_from_string",
+  "title": "Парсинг JSON-массива из строки",
+  "description": "Разбор JSON-строки массива в Lua таблицу с использованием load",
+  "keywords": ["json array", "парсинг массива", "массив из строки", "load", "json parse array"],
+  "task_type": "json_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "jsonArrayStr": "[{\"id\": 1, \"name\": \"Alice\"}, {\"id\": 2, \"name\": \"Bob\"}]"
+      }
+    }
+  },
+  "user_request": "Распарси jsonArrayStr в массив объектов",
+  "expected_output": {
+    "parsedArray": "lua{local success, result = pcall(function()\n  return load('return ' .. wf.vars.jsonArrayStr)()\nend)\nif success then\n  return result\nend\nreturn _utils.array.new()}lua"
+  },
+  "patterns_used": ["json_array_parse", "pcall", "load", "wf_vars_direct"],
+  "difficulty": "hard"
+}

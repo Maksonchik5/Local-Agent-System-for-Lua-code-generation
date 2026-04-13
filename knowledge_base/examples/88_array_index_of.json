@@ -1,0 +1,21 @@
+{
+  "id": "88_array_index_of",
+  "title": "Поиск индекса элемента в массиве",
+  "description": "Нахождение индекса первого вхождения элемента в массив (аналог indexOf)",
+  "keywords": ["indexOf", "индекс", "найти индекс", "position", "позиция", "поиск индекса"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": ["apple", "banana", "cherry", "date"],
+        "searchItem": "cherry"
+      }
+    }
+  },
+  "user_request": "Найди индекс searchItem в items (начиная с 1), или верни nil",
+  "expected_output": {
+    "index": "lua{for i, item in ipairs(wf.vars.items) do\n  if item == wf.vars.searchItem then\n    return i\n  end\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["index_of", "array_iteration", "wf_vars_direct"],
+  "difficulty": "easy"
+}

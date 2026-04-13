@@ -1,0 +1,27 @@
+{
+  "id": "48_deep_clone",
+  "title": "Глубокое копирование вложенной таблицы",
+  "description": "Рекурсивное глубокое копирование таблицы для независимого изменения без модификации оригинала",
+  "keywords": ["копирование", "clone", "deep", "глубокая", "рекурсия", "дубликат", "copy", "независимый"],
+  "task_type": "nested_objects",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "original": {
+          "name": "Alice",
+          "address": {
+            "city": "Moscow",
+            "zip": "101000"
+          },
+          "hobbies": ["reading", "coding"]
+        }
+      }
+    }
+  },
+  "user_request": "Создай глубокую копию объекта original, чтобы изменения не затрагивали оригинал",
+  "expected_output": {
+    "clone": "lua{local function deepCopy(orig)\n  if type(orig) ~= \"table\" then\n    return orig\n  end\n  local copy = {}\n  for k, v in pairs(orig) do\n    copy[deepCopy(k)] = deepCopy(v)\n  end\n  return copy\nend\nreturn deepCopy(wf.vars.original)}lua"
+  },
+  "patterns_used": ["deep_clone", "recursion", "table_iteration", "wf_vars_direct"],
+  "difficulty": "hard"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "56_string_interpolation",
+  "title": "Интерполяция строки с подстановкой из таблицы",
+  "description": "Замена плейсхолдеров вида {key} в строке на значения из таблицы",
+  "keywords": ["интерполяция", "шаблон", "плейсхолдер", "placeholder", "подстановка", "template", "{key}"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "template": "Привет, {name}! Вам {age} лет.",
+        "data": {
+          "name": "Алиса",
+          "age": 25
+        }
+      }
+    }
+  },
+  "user_request": "Подставь значения из data в template вместо {ключей}",
+  "expected_output": {
+    "result": "lua{local template = wf.vars.template\nlocal data = wf.vars.data\nlocal result = string.gsub(template, '{(.-)}', function(key)\n  return data[key] or '{' .. key .. '}'\nend)\nreturn result}lua"
+  },
+  "patterns_used": ["string_interpolation", "string_gsub", "template", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "46_string_format",
+  "title": "Форматирование строки с подстановкой значений",
+  "description": "Использование string.format для создания строки с заданным шаблоном и подстановкой переменных",
+  "keywords": ["форматирование", "format", "шаблон", "подстановка", "string.format", "sprintf", "sprintf-подобный"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "userName": "Alice",
+        "userAge": 30,
+        "userBalance": 1234.56
+      }
+    }
+  },
+  "user_request": "Создай строку формата 'Пользователь: Alice, возраст: 30, баланс: 1234.56 руб.'",
+  "expected_output": {
+    "formatted": "lua{local name = wf.vars.userName\nlocal age = wf.vars.userAge\nlocal balance = wf.vars.userBalance\nreturn string.format('Пользователь: %s, возраст: %d, баланс: %.2f руб.', name, age, balance)}lua"
+  },
+  "patterns_used": ["string_format", "wf_vars_direct"],
+  "difficulty": "easy"
+}

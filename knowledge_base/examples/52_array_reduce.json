@@ -1,0 +1,20 @@
+{
+  "id": "52_array_reduce",
+  "title": "Свёртка массива с аккумулятором (reduce/fold)",
+  "description": "Агрегация массива в одно значение через последовательное применение операции с аккумулятором",
+  "keywords": ["свертка", "reduce", "fold", "аккумулятор", "агрегация", "накопление", "произведение"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "numbers": [1, 2, 3, 4, 5]
+      }
+    }
+  },
+  "user_request": "Вычисли произведение всех чисел в numbers через reduce",
+  "expected_output": {
+    "product": "lua{local acc = 1\nfor _, num in ipairs(wf.vars.numbers) do\n  acc = acc * num\nend\nreturn acc}lua"
+  },
+  "patterns_used": ["array_reduce", "accumulator", "wf_vars_direct"],
+  "difficulty": "medium"
+}

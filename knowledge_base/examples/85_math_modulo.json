@@ -1,0 +1,22 @@
+{
+  "id": "85_math_modulo",
+  "title": "Остаток от деления и проверка делимости",
+  "description": "Использование оператора % для получения остатка от деления и проверки кратности",
+  "keywords": ["modulo", "остаток", "деление", "кратность", "делимость", "четность", "%"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "number": 17,
+        "divisor": 5
+      }
+    }
+  },
+  "user_request": "Верни остаток от деления number на divisor и проверь, делится ли нацело",
+  "expected_output": {
+    "remainder": "lua{return wf.vars.number % wf.vars.divisor}lua",
+    "isDivisible": "lua{return wf.vars.number % wf.vars.divisor == 0}lua"
+  },
+  "patterns_used": ["modulo", "divisibility_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "62_string_multi_replace",
+  "title": "Множественная замена нескольких подстрок",
+  "description": "Одновременная замена нескольких различных подстрок в строке за один проход",
+  "keywords": ["множественная замена", "multi-replace", "несколько", "замена", "несколько паттернов", "заменить всё"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "Привет, {name}! Ваш заказ {orderId} готов.",
+        "replacements": {
+          "{name}": "Алиса",
+          "{orderId}": "#12345"
+        }
+      }
+    }
+  },
+  "user_request": "Замени все ключи из replacements в text на их значения",
+  "expected_output": {
+    "result": "lua{local text = wf.vars.text\nlocal replacements = wf.vars.replacements\nfor key, value in pairs(replacements) do\n  local escapedKey = string.gsub(key, '[%%^$*+?.()[%]-]', '%%%1')\n  text = string.gsub(text, escapedKey, value)\nend\nreturn text}lua"
+  },
+  "patterns_used": ["multi_replace", "string_gsub", "pattern_escape", "table_iteration", "wf_vars_direct"],
+  "difficulty": "hard"
+}

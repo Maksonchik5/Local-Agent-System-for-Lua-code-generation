@@ -1,0 +1,21 @@
+{
+  "id": "87_string_truncate",
+  "title": "Обрезка строки до максимальной длины с многоточием",
+  "description": "Безопасная обрезка строки с добавлением '...' если длина превышает лимит",
+  "keywords": ["truncate", "обрезка", "лимит длины", "многоточие", "ellipsis", "maxLength", "обрежь"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "longText": "Это очень длинный текст, который нужно обрезать",
+        "maxLength": 20
+      }
+    }
+  },
+  "user_request": "Обрежь longText до maxLength символов, добавь '...' если обрезано",
+  "expected_output": {
+    "truncated": "lua{local text = wf.vars.longText\nlocal maxLen = wf.vars.maxLength\nif #text <= maxLen then\n  return text\nend\nreturn string.sub(text, 1, maxLen) .. '...'}lua"
+  },
+  "patterns_used": ["string_truncate", "string_sub", "conditional_logic", "wf_vars_direct"],
+  "difficulty": "easy"
+}
