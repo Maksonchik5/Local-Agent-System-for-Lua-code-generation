@@ -1,0 +1,20 @@
+{
+  "id": "88_pad_order_number",
+  "title": "Дополнение номера заказа нулями",
+  "description": "Преобразование orderNumber в строку длиной 8 с ведущими нулями",
+  "keywords": ["pad", "order", "number", "нули", "leading zeros", "строка"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "orderNumber": 125
+      }
+    }
+  },
+  "user_request": "Преобразуй orderNumber в строку длиной 8 символов с ведущими нулями",
+  "expected_output": {
+    "paddedOrderNumber": "lua{return string.format('%08d', tonumber(wf.vars.orderNumber) or 0)}lua"
+  },
+  "patterns_used": ["string_format", "number_padding", "wf_vars_direct"],
+  "difficulty": "easy"
+}

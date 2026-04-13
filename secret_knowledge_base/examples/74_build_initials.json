@@ -1,0 +1,21 @@
+{
+  "id": "74_build_initials",
+  "title": "Построение инициалов",
+  "description": "Преобразование firstName и lastName в строку инициалов",
+  "keywords": ["initials", "firstName", "lastName", "инициалы", "строка", "объедини"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "firstName": "Ivan",
+        "lastName": "Petrov"
+      }
+    }
+  },
+  "user_request": "Построй строку инициалов из firstName и lastName в формате I.P.",
+  "expected_output": {
+    "initials": "lua{local firstName = tostring(wf.vars.firstName or '')\nlocal lastName = tostring(wf.vars.lastName or '')\nif firstName == '' or lastName == '' then\n  return nil\nend\nreturn firstName:sub(1, 1):upper() .. '.' .. lastName:sub(1, 1):upper() .. '.'}lua"
+  },
+  "patterns_used": ["string_concat", "substring", "wf_vars_direct"],
+  "difficulty": "easy"
+}

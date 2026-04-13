@@ -1,0 +1,20 @@
+{
+  "id": "70_camel_to_snake",
+  "title": "Преобразование camelCase в snake_case",
+  "description": "Преобразование строки fieldName из camelCase в snake_case",
+  "keywords": ["camel", "snake", "case", "строка", "convert", "fieldName"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "fieldName": "customerPhoneNumber"
+      }
+    }
+  },
+  "user_request": "Преобразуй значение fieldName из camelCase в snake_case",
+  "expected_output": {
+    "snakeCase": "lua{local value = tostring(wf.vars.fieldName or '')\nvalue = value:gsub('(%l)(%u)', '%1_%2')\nreturn value:lower()}lua"
+  },
+  "patterns_used": ["string_transform", "pattern_replace", "wf_vars_direct"],
+  "difficulty": "easy"
+}

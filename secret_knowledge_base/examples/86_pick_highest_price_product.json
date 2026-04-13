@@ -1,0 +1,24 @@
+{
+  "id": "86_pick_highest_price_product",
+  "title": "Выбор самого дорогого товара",
+  "description": "Поиск продукта с максимальным price в массиве products",
+  "keywords": ["highest", "price", "product", "дорогой", "товар", "максимум"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "products": [
+          {"name": "Mouse", "price": 25},
+          {"name": "Keyboard", "price": 60},
+          {"name": "Monitor", "price": 220}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди самый дорогой товар в массиве products",
+  "expected_output": {
+    "mostExpensiveProduct": "lua{local best = nil\nfor _, product in ipairs(wf.vars.products) do\n  if best == nil or product.price > best.price then\n    best = product\n  end\nend\nreturn best}lua"
+  },
+  "patterns_used": ["array_search", "max_by_field", "wf_vars_direct"],
+  "difficulty": "easy"
+}

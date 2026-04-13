@@ -1,0 +1,20 @@
+{
+  "id": "69_mask_card_number",
+  "title": "Маскирование номера карты",
+  "description": "Скрытие всех цифр cardNumber кроме последних четырёх",
+  "keywords": ["card", "mask", "номер", "карта", "строка", "masking"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "cardNumber": "1234567812345678"
+      }
+    }
+  },
+  "user_request": "Замаскируй номер карты в переменной cardNumber, оставив только последние 4 цифры",
+  "expected_output": {
+    "maskedCard": "lua{local card = tostring(wf.vars.cardNumber or '')\nif #card <= 4 then\n  return card\nend\nreturn string.rep('*', #card - 4) .. card:sub(-4)}lua"
+  },
+  "patterns_used": ["string_masking", "string_repeat", "wf_vars_direct"],
+  "difficulty": "easy"
+}

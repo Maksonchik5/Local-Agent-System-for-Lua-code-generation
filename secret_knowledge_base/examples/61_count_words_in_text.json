@@ -1,0 +1,20 @@
+{
+  "id": "61_count_words_in_text",
+  "title": "Подсчёт слов в тексте",
+  "description": "Подсчёт количества слов в строке text после нормализации пробелов",
+  "keywords": ["слова", "text", "count", "подсчитай", "строка", "words"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "  Lua   code generation   workflow  "
+      }
+    }
+  },
+  "user_request": "Подсчитай количество слов в переменной text",
+  "expected_output": {
+    "wordCount": "lua{local text = tostring(wf.vars.text or '')\ntext = text:gsub('^%s+', ''):gsub('%s+$', '')\nif text == '' then\n  return 0\nend\nlocal count = 0\nfor _ in text:gmatch('%S+') do\n  count = count + 1\nend\nreturn count}lua"
+  },
+  "patterns_used": ["string_normalization", "word_count", "wf_vars_direct"],
+  "difficulty": "easy"
+}

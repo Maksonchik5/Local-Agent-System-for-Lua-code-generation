@@ -1,0 +1,20 @@
+{
+  "id": "82_find_missing_sequence_numbers",
+  "title": "Поиск пропущенных чисел в последовательности",
+  "description": "Возврат массива пропущенных целых чисел между min и max в массиве numbers",
+  "keywords": ["missing", "sequence", "numbers", "пропущенные", "последовательность", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "numbers": [1, 2, 4, 7]
+      }
+    }
+  },
+  "user_request": "Найди пропущенные целые числа между минимальным и максимальным значением массива numbers",
+  "expected_output": {
+    "missingNumbers": "lua{local seen = {}\nlocal minValue = nil\nlocal maxValue = nil\nfor _, number in ipairs(wf.vars.numbers) do\n  seen[number] = true\n  if minValue == nil or number < minValue then\n    minValue = number\n  end\n  if maxValue == nil or number > maxValue then\n    maxValue = number\n  end\nend\nlocal result = _utils.array.new()\nif minValue == nil or maxValue == nil then\n  return result\nend\nfor number = minValue, maxValue do\n  if not seen[number] then\n    table.insert(result, number)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["set_lookup", "range_iteration", "array_creation"],
+  "difficulty": "medium"
+}

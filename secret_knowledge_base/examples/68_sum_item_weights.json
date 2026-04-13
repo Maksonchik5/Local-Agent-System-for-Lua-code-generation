@@ -1,0 +1,24 @@
+{
+  "id": "68_sum_item_weights",
+  "title": "Сумма общего веса по позициям",
+  "description": "Суммирование quantity * weight по массиву items",
+  "keywords": ["sum", "weight", "quantity", "items", "вес", "сумма"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [
+          {"name": "Box", "quantity": 2, "weight": 1.5},
+          {"name": "Bag", "quantity": 1, "weight": 0.7},
+          {"name": "Pack", "quantity": 3, "weight": 0.2}
+        ]
+      }
+    }
+  },
+  "user_request": "Вычисли общий вес всех позиций из массива items как сумму quantity * weight",
+  "expected_output": {
+    "totalWeight": "lua{local total = 0\nfor _, item in ipairs(wf.vars.items) do\n  local quantity = tonumber(item.quantity) or 0\n  local weight = tonumber(item.weight) or 0\n  total = total + quantity * weight\nend\nreturn total}lua"
+  },
+  "patterns_used": ["array_iteration", "numeric_calculation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

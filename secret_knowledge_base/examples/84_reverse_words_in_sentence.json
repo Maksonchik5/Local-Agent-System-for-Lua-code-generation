@@ -1,0 +1,20 @@
+{
+  "id": "84_reverse_words_in_sentence",
+  "title": "Разворот порядка слов в предложении",
+  "description": "Преобразование строки sentence в строку с обратным порядком слов",
+  "keywords": ["reverse", "words", "sentence", "слова", "обратный", "строка"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "sentence": "lua workflow works fast"
+      }
+    }
+  },
+  "user_request": "Разверни порядок слов в строке sentence",
+  "expected_output": {
+    "reversedSentence": "lua{local words = {}\nfor word in tostring(wf.vars.sentence or ''):gmatch('%S+') do\n  table.insert(words, word)\nend\nfor i = 1, math.floor(#words / 2) do\n  words[i], words[#words - i + 1] = words[#words - i + 1], words[i]\nend\nreturn table.concat(words, ' ')}lua"
+  },
+  "patterns_used": ["word_split", "array_reverse", "table_concat"],
+  "difficulty": "medium"
+}

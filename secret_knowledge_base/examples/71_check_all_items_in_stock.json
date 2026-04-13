@@ -1,0 +1,24 @@
+{
+  "id": "71_check_all_items_in_stock",
+  "title": "Проверка, что все товары в наличии",
+  "description": "Возврат true, если у всех элементов items поле inStock равно true",
+  "keywords": ["all", "stock", "items", "boolean", "наличие", "проверка"],
+  "task_type": "type_checking",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [
+          {"sku": "A1", "inStock": true},
+          {"sku": "A2", "inStock": true},
+          {"sku": "A3", "inStock": false}
+        ]
+      }
+    }
+  },
+  "user_request": "Проверь, что все элементы массива items находятся в наличии",
+  "expected_output": {
+    "allInStock": "lua{for _, item in ipairs(wf.vars.items) do\n  if item.inStock ~= true then\n    return false\n  end\nend\nreturn true}lua"
+  },
+  "patterns_used": ["all_check", "boolean_validation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

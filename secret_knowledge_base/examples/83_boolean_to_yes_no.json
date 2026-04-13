@@ -1,0 +1,20 @@
+{
+  "id": "83_boolean_to_yes_no",
+  "title": "Преобразование boolean в Yes/No",
+  "description": "Возврат строки Yes если isApproved=true, иначе No",
+  "keywords": ["boolean", "yes", "no", "approved", "булево", "строка"],
+  "task_type": "type_checking",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "isApproved": false
+      }
+    }
+  },
+  "user_request": "Преобразуй isApproved в строку Yes или No",
+  "expected_output": {
+    "approvalLabel": "lua{if wf.vars.isApproved == true then\n  return 'Yes'\nend\nreturn 'No'}lua"
+  },
+  "patterns_used": ["boolean_branch", "wf_vars_direct"],
+  "difficulty": "easy"
+}

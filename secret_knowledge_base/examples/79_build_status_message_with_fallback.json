@@ -1,0 +1,21 @@
+{
+  "id": "79_build_status_message_with_fallback",
+  "title": "Сборка статусного сообщения с fallback",
+  "description": "Формирование строки из status и message с подстановкой Unknown при пустом status",
+  "keywords": ["status", "message", "fallback", "строка", "unknown", "собери"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "status": "",
+        "message": "Task created"
+      }
+    }
+  },
+  "user_request": "Собери строку status: message, подставив Unknown если status пустой",
+  "expected_output": {
+    "statusMessage": "lua{local status = tostring(wf.vars.status or '')\nlocal message = tostring(wf.vars.message or '')\nif status == '' then\n  status = 'Unknown'\nend\nreturn status .. ': ' .. message}lua"
+  },
+  "patterns_used": ["fallback_value", "string_concat", "wf_vars_direct"],
+  "difficulty": "easy"
+}

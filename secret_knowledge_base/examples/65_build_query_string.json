@@ -1,0 +1,24 @@
+{
+  "id": "65_build_query_string",
+  "title": "Сборка query string",
+  "description": "Преобразование таблицы params в строку параметров key=value через &",
+  "keywords": ["query", "params", "строка", "url", "build", "table"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "params": {
+          "page": "2",
+          "limit": "50",
+          "sort": "desc"
+        }
+      }
+    }
+  },
+  "user_request": "Собери query string из таблицы params в формате key=value через &",
+  "expected_output": {
+    "queryString": "lua{local params = wf.vars.params or {}\nlocal parts = {}\nfor key, value in pairs(params) do\n  table.insert(parts, tostring(key) .. '=' .. tostring(value))\nend\ntable.sort(parts)\nreturn table.concat(parts, '&')}lua"
+  },
+  "patterns_used": ["table_iteration", "string_concat", "wf_vars_direct"],
+  "difficulty": "medium"
+}

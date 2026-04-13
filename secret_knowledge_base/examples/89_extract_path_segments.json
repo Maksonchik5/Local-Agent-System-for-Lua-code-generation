@@ -1,0 +1,20 @@
+{
+  "id": "89_extract_path_segments",
+  "title": "Извлечение сегментов пути",
+  "description": "Преобразование path в массив непустых сегментов между символами /",
+  "keywords": ["path", "segments", "extract", "путь", "split", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "path": "/api/v1/orders/123/"
+      }
+    }
+  },
+  "user_request": "Разбей path на массив непустых сегментов между символами /",
+  "expected_output": {
+    "segments": "lua{local result = _utils.array.new()\nlocal path = tostring(wf.vars.path or '')\nfor segment in path:gmatch('[^/]+') do\n  table.insert(result, segment)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["string_split", "array_creation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

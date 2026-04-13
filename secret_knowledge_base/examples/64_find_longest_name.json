@@ -1,0 +1,20 @@
+{
+  "id": "64_find_longest_name",
+  "title": "Поиск самой длинной строки",
+  "description": "Поиск самого длинного имени в массиве names",
+  "keywords": ["longest", "длинный", "names", "строка", "найди", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "names": ["Al", "Maksim", "Sergey", "Io"]
+      }
+    }
+  },
+  "user_request": "Найди самую длинную строку в массиве names",
+  "expected_output": {
+    "longestName": "lua{local longest = nil\nfor _, name in ipairs(wf.vars.names) do\n  if longest == nil or #name > #longest then\n    longest = name\n  end\nend\nreturn longest}lua"
+  },
+  "patterns_used": ["array_search", "max_by_length", "wf_vars_direct"],
+  "difficulty": "easy"
+}

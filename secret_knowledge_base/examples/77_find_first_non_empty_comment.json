@@ -1,0 +1,25 @@
+{
+  "id": "77_find_first_non_empty_comment",
+  "title": "Поиск первого непустого комментария",
+  "description": "Возврат первого непустого comment из массива reviews",
+  "keywords": ["first", "comment", "reviews", "первый", "непустой", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "reviews": [
+          {"comment": ""},
+          {"comment": "   "},
+          {"comment": "Хороший товар"},
+          {"comment": "Отлично"}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди первый непустой comment в массиве reviews",
+  "expected_output": {
+    "firstComment": "lua{for _, review in ipairs(wf.vars.reviews) do\n  local comment = review.comment\n  if comment ~= nil and tostring(comment):match('%S') then\n    return comment\n  end\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["array_search", "whitespace_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}
