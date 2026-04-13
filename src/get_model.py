@@ -45,7 +45,7 @@ def get_chat_model(
         # Ollama с кастомными параметрами
         >>> chat = get_chat_model(num_predict=512, temperature=0.5)
     """
-    if backend == "ollama":
+    if backend == "ollama" or os.getenv("OPENROUTER_USE", "true").lower() == "false":
         from langchain_ollama import ChatOllama
 
         model_name = model or os.getenv("OLLAMA_MODEL", "qwen2.5-coder:3b")
