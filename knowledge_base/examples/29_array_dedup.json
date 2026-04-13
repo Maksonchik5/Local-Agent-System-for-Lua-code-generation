@@ -1,0 +1,20 @@
+{
+  "id": "29_array_dedup",
+  "title": "Удаление дубликатов из массива",
+  "description": "Создание нового массива без повторяющихся элементов",
+  "keywords": ["дубликат", "уникальный", "unique", "dedup", "повтор", "убери", "distinct"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "ids": [1, 2, 2, 3, 1, 4, 3]
+      }
+    }
+  },
+  "user_request": "Удали дубликаты из массива ids, оставь только уникальные значения",
+  "expected_output": {
+    "uniqueIds": "lua{local seen = {}\nlocal result = _utils.array.new()\nfor _, v in ipairs(wf.vars.ids) do\n  if not seen[v] then\n    seen[v] = true\n    table.insert(result, v)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_dedup", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

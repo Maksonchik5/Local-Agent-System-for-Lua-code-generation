@@ -1,0 +1,20 @@
+{
+  "id": "36_array_chunk",
+  "title": "Разбиение массива на чанки",
+  "description": "Разделение большого таблицы на части заданного размера",
+  "keywords": ["разбей", "чанк", "chunk", "часть", "порция", "batch", "пакет", "группа"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "records": [1, 2, 3, 4, 5, 6, 7]
+      }
+    }
+  },
+  "user_request": "Разбей массив records на чанки по 3 элемента",
+  "expected_output": {
+    "chunks": "lua{local src = wf.vars.records\nlocal size = 3\nlocal result = _utils.array.new()\nfor i = 1, #src, size do\n  local chunk = {}\n  for j = i, math.min(i + size - 1, #src) do\n    table.insert(chunk, src[j])\n  end\n  table.insert(result, chunk)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_chunk", "nested_iteration", "array_creation", "wf_vars_direct"],
+  "difficulty": "hard"
+}

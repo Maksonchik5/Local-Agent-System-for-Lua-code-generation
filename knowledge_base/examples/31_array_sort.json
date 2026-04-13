@@ -1,0 +1,20 @@
+{
+  "id": "31_array_sort",
+  "title": "Сортировка массива",
+  "description": "Сортировка массива чисел по возрастанию",
+  "keywords": ["отсортируй", "сортировка", "sort", "по возрастанию", "по убыванию", "порядок", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "scores": [85, 42, 99, 73, 61]
+      }
+    }
+  },
+  "user_request": "Отсортируй массив scores по возрастанию",
+  "expected_output": {
+    "sorted": "lua{local result = _utils.array.new()\nfor _, v in ipairs(wf.vars.scores) do\n  table.insert(result, v)\nend\ntable.sort(result)\nreturn result}lua"
+  },
+  "patterns_used": ["array_sort", "array_copy", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "15_math_rounding",
+  "title": "Округление числа",
+  "description": "Округление числа до заданного количества знаков после запятой",
+  "keywords": ["округли", "round", "число", "знак", "decimal", "precision", "точность", "после запятой"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "totalPrice": 123.456789
+      }
+    }
+  },
+  "user_request": "Округли totalPrice до 2 знаков после запятой",
+  "expected_output": {
+    "rounded": "lua{local val = wf.vars.totalPrice\nreturn math.floor(val * 100 + 0.5) / 100}lua"
+  },
+  "patterns_used": ["math_round", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "11_find_by_key",
+  "title": "Поиск элемента в массиве по ключу",
+  "description": "Поиск первого элемента в массиве объектов, у которого заданное поле совпадает с значением",
+  "keywords": ["найди", "поиск", "find", "search", "ключ", "ключу", "поле", "по значению", "match", "id"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "users": [
+          {"id": 1, "name": "Alice", "role": "admin"},
+          {"id": 2, "name": "Bob", "role": "user"},
+          {"id": 3, "name": "Charlie", "role": "admin"}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди в массиве users пользователя с role равным admin",
+  "expected_output": {
+    "foundUser": "lua{local users = wf.vars.users\nfor _, user in ipairs(users) do\n  if user.role == \"admin\" then\n    return user\n  end\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["array_iteration", "conditional_match", "wf_vars_direct"],
+  "difficulty": "medium"
+}

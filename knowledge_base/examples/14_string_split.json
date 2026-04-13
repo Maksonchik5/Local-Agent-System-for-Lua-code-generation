@@ -1,0 +1,20 @@
+{
+  "id": "14_string_split",
+  "title": "Разбиение строки на части",
+  "description": "Разделение строки по разделителю (запятая, точка с запятой и т.д.)",
+  "keywords": ["разбей", "раздели", "split", "разделитель", "запятая", "строка", "string", "parts", "части"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "tags": "lua,python,go"
+      }
+    }
+  },
+  "user_request": "Разбей строку tags по запятой на массив частей",
+  "expected_output": {
+    "tagList": "lua{local str = wf.vars.tags\nlocal result = _utils.array.new()\nfor part in string.gmatch(str, '([^,]+)') do\n  table.insert(result, part)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["string_split", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

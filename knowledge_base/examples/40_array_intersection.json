@@ -1,0 +1,21 @@
+{
+  "id": "40_array_intersection",
+  "title": "Пересечение двух массивов",
+  "description": "Поиск общих элементов в двух массивах",
+  "keywords": ["пересечение", "общие", "intersection", "совпадение", "общий", "elements", "оба"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "listA": [1, 2, 3, 4, 5],
+        "listB": [4, 5, 6, 7, 8]
+      }
+    }
+  },
+  "user_request": "Найди общие элементы в listA и listB",
+  "expected_output": {
+    "common": "lua{local setB = {}\nfor _, v in ipairs(wf.vars.listB) do\n  setB[v] = true\nend\nlocal result = _utils.array.new()\nfor _, v in ipairs(wf.vars.listA) do\n  if setB[v] then\n    table.insert(result, v)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_intersection", "lookup_table", "array_creation", "wf_vars_direct"],
+  "difficulty": "hard"
+}

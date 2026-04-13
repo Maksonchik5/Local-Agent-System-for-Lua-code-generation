@@ -1,0 +1,20 @@
+{
+  "id": "19_conditional_branch",
+  "title": "Условная логика (if-else)",
+  "description": "Возврат разного результата в зависимости от условия",
+  "keywords": ["если", "условие", "if", "else", "branch", "ветвление", "зависимости", "проверка", "больше", "меньше"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "score": 85
+      }
+    }
+  },
+  "user_request": "Если score больше или равно 80 верни 'Отлично', иначе 'Хорошо'",
+  "expected_output": {
+    "grade": "lua{if wf.vars.score >= 80 then\n  return \"Отлично\"\nelse\n  return \"Хорошо\"\nend}lua"
+  },
+  "patterns_used": ["if_else", "comparison", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "32_multiple_conditions",
+  "title": "Множественные условия (elseif)",
+  "description": "Ветвление с несколькими условиями и разными результатами",
+  "keywords": ["если", "elseif", "статус", "condition", "множественный", "несколько", "ветвление"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "httpStatus": 404
+      }
+    }
+  },
+  "user_request": "По HTTP статус-коду верни: 200 -> 'OK', 404 -> 'Not Found', 500 -> 'Server Error', остальное -> 'Unknown'",
+  "expected_output": {
+    "statusText": "lua{local code = wf.vars.httpStatus\nif code == 200 then\n  return \"OK\"\nelseif code == 404 then\n  return \"Not Found\"\nelseif code == 500 then\n  return \"Server Error\"\nelse\n  return \"Unknown\"\nend}lua"
+  },
+  "patterns_used": ["elseif_chain", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "21_min_max",
+  "title": "Минимум и максимум из массива",
+  "description": "Поиск минимального и максимального значения в числовом массиве",
+  "keywords": ["минимум", "максимум", "min", "max", "наибольшее", "наименьшее", "массив"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "values": [42, 7, 15, 99, 3, 61]
+      }
+    }
+  },
+  "user_request": "Найди минимальное и максимальное значение в массиве values",
+  "expected_output": {
+    "minVal": "lua{local vals = wf.vars.values\nif not vals or #vals == 0 then return nil end\nlocal min = vals[1]\nfor i = 2, #vals do\n  if vals[i] < min then min = vals[i] end\nend\nreturn min}lua",
+    "maxVal": "lua{local vals = wf.vars.values\nif not vals or #vals == 0 then return nil end\nlocal max = vals[1]\nfor i = 2, #vals do\n  if vals[i] > max then max = vals[i] end\nend\nreturn max}lua"
+  },
+  "patterns_used": ["array_iteration", "math_comparison", "wf_vars_direct"],
+  "difficulty": "medium"
+}

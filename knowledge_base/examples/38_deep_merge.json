@@ -1,0 +1,21 @@
+{
+  "id": "38_deep_merge",
+  "title": "Объединение двух вложенных объектов",
+  "description": "Слияние двух таблиц, где вторая перезаписывает значения первой",
+  "keywords": ["объедини", "merge", "слияние", "объект", "таблица", "overwrite", "перезапиши"],
+  "task_type": "nested_objects",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "defaults": {"host": "localhost", "port": 8080, "timeout": 30},
+        "overrides": {"port": 9090, "debug": true}
+      }
+    }
+  },
+  "user_request": "Объедини defaults и overrides, где overrides перезаписывают значения defaults",
+  "expected_output": {
+    "merged": "lua{local result = {}\nfor k, v in pairs(wf.vars.defaults) do\n  result[k] = v\nend\nfor k, v in pairs(wf.vars.overrides) do\n  result[k] = v\nend\nreturn result}lua"
+  },
+  "patterns_used": ["table_merge", "table_iteration", "wf_vars_direct"],
+  "difficulty": "medium"
+}

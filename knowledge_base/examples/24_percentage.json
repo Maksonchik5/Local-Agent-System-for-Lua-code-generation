@@ -1,0 +1,21 @@
+{
+  "id": "24_percentage",
+  "title": "Вычисление процента",
+  "description": "Расчёт процента одного числа от другого",
+  "keywords": ["процент", "percent", "доля", "процент от", "percentage", "ratio"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "completed": 7,
+        "total": 10
+      }
+    }
+  },
+  "user_request": "Вычисли процент выполненных задач completed от total",
+  "expected_output": {
+    "percent": "lua{local c = wf.vars.completed\nlocal t = wf.vars.total\nif t == 0 then return 0 end\nreturn math.floor(c / t * 100)}lua"
+  },
+  "patterns_used": ["math_percentage", "division_by_zero_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}

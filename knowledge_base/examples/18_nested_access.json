@@ -1,0 +1,28 @@
+{
+  "id": "18_nested_access",
+  "title": "Безопасный доступ к вложенному свойству",
+  "description": "Получение глубоко вложенного значения с проверкой на nil на каждом уровне",
+  "keywords": ["вложенный", "nested", "глубокий", "deep", "вложен", "access", "доступ", "проверка", "nil"],
+  "task_type": "nested_objects",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "response": {
+          "body": {
+            "data": {
+              "user": {
+                "email": "test@example.com"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "user_request": "Безопасно извлеки email пользователя из вложенной структуры response.body.data.user.email, верни nil если любой уровень отсутствует",
+  "expected_output": {
+    "email": "lua{local r = wf.vars.response\nif r and r.body and r.body.data and r.body.data.user then\n  return r.body.data.user.email\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["safe_nested_access", "nil_check", "wf_vars_direct"],
+  "difficulty": "medium"
+}

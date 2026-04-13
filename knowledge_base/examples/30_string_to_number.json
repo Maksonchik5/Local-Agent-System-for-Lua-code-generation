@@ -1,0 +1,20 @@
+{
+  "id": "30_string_to_number",
+  "title": "Преобразование строки в число",
+  "description": "Конвертация строкового представления числа в числовой тип с обработкой ошибок",
+  "keywords": ["преобразуй", "строку", "число", "string", "number", "tonumber", "конвертируй", "парсинг"],
+  "task_type": "type_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "amountStr": "1234.56"
+      }
+    }
+  },
+  "user_request": "Преобразуй строку amountStr в число, если не получится — верни 0",
+  "expected_output": {
+    "amount": "lua{local n = tonumber(wf.vars.amountStr)\nif n then return n end\nreturn 0}lua"
+  },
+  "patterns_used": ["string_to_number", "fallback_value", "wf_vars_direct"],
+  "difficulty": "easy"
+}

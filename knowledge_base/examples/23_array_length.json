@@ -1,0 +1,24 @@
+{
+  "id": "23_array_length",
+  "title": "Длина массива",
+  "description": "Получение количества элементов в массиве",
+  "keywords": ["длина", "длинна", "количество", "length", "size", "count", "сколько", "элемент", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "orders": [
+          {"id": 101, "amount": 500},
+          {"id": 102, "amount": 300},
+          {"id": 103, "amount": 750}
+        ]
+      }
+    }
+  },
+  "user_request": "Верни количество заказов в массиве orders",
+  "expected_output": {
+    "count": "lua{return #wf.vars.orders}lua"
+  },
+  "patterns_used": ["array_length", "wf_vars_direct"],
+  "difficulty": "easy"
+}
