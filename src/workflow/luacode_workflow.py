@@ -235,18 +235,13 @@ def generate_code_node(state: LuaWorkflowState) -> dict:
     # Analyze context for nil/null values — warn model about ipairs danger
     has_nil = _check_for_nil_in_context(context_json)
 
-    # Additional nil warning if context data actually contains nil
+    # Additional nil warning if context data actually contains nil/None
     nil_hint = ""
     if has_nil:
         nil_hint = (
-            "\n\n⚠️ INPUT DATA CONTAINS NIL/NULL VALUES."
-            "\nYou MUST skip nil elements. Example pattern:"
-            "\n  for i = 1, #values do"
-            "\n    local v = values[i]"
-            "\n    if type(v) == \"number\" then"
-            "\n      -- process v"
-            "\n    end"
-            "\n  end"
+            "\n\n⚠️ CRITICAL: Input data contains NULL/None values in arrays."
+            "\n• DO NOT use ipairs() — it STOPS at the first nil."
+            "\n  Use: for i = 1, #arr do local v = arr[i]; if v ~= nil then ... end end"
         )
 
     system_prompt = """You are a Lua 5.5 expert for a LowCode workflow platform.
@@ -260,19 +255,27 @@ RULES:
 5. OUTPUT ONLY pure Lua code. NO markdown fences, NO explanations, NO comments about what you do.
 6. Be concise but complete — generate ALL necessary code to solve the task.
 7. Handle nil and empty values: use `or` fallbacks, check for nil/empty before operations.
-8. NEVER use ipairs — it stops at first nil. Always use: for i = 1, #arr do ... end
+8. NEVER use tonumber() directly on user input — input may contain symbols like "15%", "2 000", etc.
 
 VARIABLE ACCESS PATTERNS:
 - Read variable: wf.vars.myVar
 - Read input: wf.initVariables.inputName
 - Nested access: wf.vars.json.IDOC.ZCDF_HEAD.DATUM
 - Array iteration (safe): for i = 1, #arr do local item = arr[i]; ... end
-- Array creation: local result = _utils.array.new()
+- Array creation: local result = _utils.array.new()  -- NO arguments! Creates empty array
+- Then use: table.insert(result, item) to add elements
 - Safe access: local val = wf.vars.myVar or default_value
 
 IMPORTANT PRINCIPLES:
 - Built-in functions return ITERATORS (like gmatch) — use `for ... in` loops, NOT `#`
-- NEVER use ipairs under any circumstances — always iterate by index
+- ipairs is OK when array is guaranteed to be nil-free. If input data MAY contain nil/None — use: for i = 1, #arr do local v = arr[i]; if v ~= nil then ... end end
+- _utils.array.new() takes NO arguments — it returns empty table. To create array from existing data, just use the variable directly.
+  WRONG: return _utils.array.new(existingTable)  — ignores argument, returns {}!
+  RIGHT: return existingTable  — or use _utils.array.markAsArray(existingTable); return existingTable
+- tonumber("15%") returns nil! Always strip non-numeric chars first using gsub, then convert.
+  IMPORTANT: string:gsub returns TWO values (result, count). Wrap gsub in parentheses () to keep only the string!
+  WRONG: local n = tonumber(str:gsub("[^0-9.-]", ""))  -- passes count as 2nd arg → base out of range!
+  RIGHT: local n = tonumber((str:gsub("[^0-9.-]", ""))) or 0  -- () discard second return value
 - Always validate input: check type(), check for nil, check for empty before operations
 - Use _utils.array methods when available: new(), markAsArray(), concat(), map(), filter(), sum()
 """
@@ -412,6 +415,11 @@ COMMON ERRORS TO FIX:
 
 - `attempt to index a nil value`: Check if variable exists before accessing nested fields.
   RIGHT: local val = wf.vars.myVar or default_value
+
+- `tonumber("15%") returns nil`: tonumber CANNOT parse strings with % or other non-numeric chars.
+  WRONG: local pct = tonumber(wf.vars.discountPercent)  -- "15%" → nil → arithmetic error!
+  RIGHT: local raw = wf.vars.discountPercent or "0"
+         local pct = tonumber(raw:gsub("[^0-9.\\-]", "")) or 0
 
 - `ipairs stops at first nil`: If array may contain nil values, DO NOT use ipairs.
   WRONG: for _, v in ipairs(arr) do ... end  — stops at first nil!

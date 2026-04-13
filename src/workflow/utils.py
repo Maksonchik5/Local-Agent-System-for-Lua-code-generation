@@ -318,16 +318,6 @@ def validate_lua_patterns(code: str, request: str) -> dict:
     if re.search(r'\$\.[a-zA-Z]', code):
         errors.append("JsonPath ($.pattern) is not allowed. Use direct access: wf.vars.data.key")
 
-    # Проверка 4.5: ipairs ЗАПРЕЩЁН — останавливается на первом nil
-    # В LowCode платформе НИКОГДА нельзя гарантировать отсутствие nil в массиве
-    ipairs_matches = re.findall(r'\bipairs\b', code)
-    if ipairs_matches:
-        errors.append(
-            "ipairs is FORBIDDEN: it stops at the first nil element. "
-            "Use 'for i = 1, #arr do local v = arr[i]; if v ~= nil then ... end end' instead. "
-            "This is the #1 cause of wrong results (e.g. output=10 instead of 25)."
-        )
-
     # Проверка 5: Запрещённые конструкции — РАСШИРЕННЫЙ СПИСОК
     dangerous_patterns = [
         (r'os\.execute', 'os.execute'),
