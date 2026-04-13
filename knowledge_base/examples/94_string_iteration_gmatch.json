@@ -1,0 +1,20 @@
+{
+  "id": "94_string_iteration_gmatch",
+  "title": "Подсчёт слов/символов в строке через gmatch",
+  "description": "Итерация по словам или символам строки с использованием string.gmatch. gmatch возвращает итератор — его нельзя измерить через #, нужно использовать цикл for ... in. Это фундаментальный паттерн для работы со строками в Lua.",
+  "keywords": ["подсчитай", "количество", "слова", "символы", "слова в тексте", "посчитай", "сколько", "итерация", "gmatch"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "text": "Lua is a powerful language"
+      }
+    }
+  },
+  "user_request": "Подсчитай количество слов в тексте",
+  "expected_output": {
+    "count": "lua{local count = 0\nfor _ in wf.vars.text:gmatch('%S+') do\n  count = count + 1\nend\nreturn count}lua"
+  },
+  "patterns_used": ["string_gmatch", "iterator_loop", "word_count", "wf_vars_direct"],
+  "difficulty": "easy"
+}

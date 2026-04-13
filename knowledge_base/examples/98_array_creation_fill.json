@@ -1,0 +1,20 @@
+{
+  "id": "98_array_creation_fill",
+  "title": "Создание массива заданной длины и заполнение",
+  "description": "Создание нового массива заданной длины с заполнением элементами (нули, единицы, диапазон). Фундаментальный паттерн — цикл с table.insert для создания массива из scratch.",
+  "keywords": ["создай массив", "массив из", "заполни", "нулей", "заполнение", "создай", "определённой длины"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [10, 20, 30, 40]
+      }
+    }
+  },
+  "user_request": "Создай массив из n нулей, где n равно длине входного массива items",
+  "expected_output": {
+    "zeros": "lua{local result = _utils.array.new()\nfor i = 1, #wf.vars.items do\n  table.insert(result, 0)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_creation", "fill_pattern", "length_operator", "wf_vars_direct"],
+  "difficulty": "easy"
+}

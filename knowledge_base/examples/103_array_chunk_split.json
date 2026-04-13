@@ -1,0 +1,20 @@
+{
+  "id": "103_array_chunk_split",
+  "title": "Разделение массива на чанки (группы по N элементов)",
+  "description": "Разделение массива на группы заданного размера. Используется шаг цикла (for i=1,#arr,N) для пропусков. Типично для пагинации, батчинга, пакетной обработки.",
+  "keywords": ["раздели", "чанки", "группы", "по", "куски", "разбей", "батч", "пачки"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [1, 2, 3, 4, 5, 6, 7]
+      }
+    }
+  },
+  "user_request": "Раздели массив на чанки размером 2",
+  "expected_output": {
+    "chunks": "lua{local result = _utils.array.new()\nfor i = 1, #wf.vars.items, 2 do\n  local chunk = _utils.array.new()\n  for j = i, math.min(i + 1, #wf.vars.items) do\n    table.insert(chunk, wf.vars.items[j])\n  end\n  table.insert(result, chunk)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_chunk", "step_loop", "nested_array", "wf_vars_direct"],
+  "difficulty": "medium"
+}

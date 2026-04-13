@@ -1,0 +1,20 @@
+{
+  "id": "102_table_set_unique",
+  "title": "Уникальные элементы через таблицу-множество",
+  "description": "Получение уникальных элементов из коллекции с использованием таблицы как множества (set). Каждый элемент становится ключом — дубликаты автоматически отсекаются. Затем keys собираются в массив.",
+  "keywords": ["уникальные", "уникальные символы", "уникальные элементы", "без повторов", "distinct", "только уникальные", "убери повторы"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "input": "programming"
+      }
+    }
+  },
+  "user_request": "Верни только уникальные символы из строки в алфавитном порядке",
+  "expected_output": {
+    "unique": "lua{local seen = {}\nfor i = 1, #wf.vars.input do\n  seen[wf.vars.input:sub(i, i)] = true\nend\nlocal chars = {}\nfor ch in pairs(seen) do\n  table.insert(chars, ch)\nend\ntable.sort(chars)\nreturn table.concat(chars)}lua"
+  },
+  "patterns_used": ["set_pattern", "string_iteration", "table_sort", "table_concat", "wf_vars_direct"],
+  "difficulty": "medium"
+}
