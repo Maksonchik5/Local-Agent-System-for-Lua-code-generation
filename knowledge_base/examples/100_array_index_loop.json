@@ -1,0 +1,20 @@
+{
+  "id": "100_array_index_loop",
+  "title": "Итерация массива по индексу (for i=1,#arr)",
+  "description": "Итерация массива с доступом к индексу и значению. Используется когда нужен индекс (позиция элемента) или когда массив может содержать nil. Безопаснее ipairs — не останавливается на nil.",
+  "keywords": ["найди индекс", "позиция", "номер элемента", "индекс", "второй по величине", "порядковый"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "numbers": [5, 2, 8, 1, 9, 3]
+      }
+    }
+  },
+  "user_request": "Найди второй по величине элемент в массиве",
+  "expected_output": {
+    "secondMax": "lua{local sorted = {}\nfor i = 1, #wf.vars.numbers do\n  table.insert(sorted, wf.vars.numbers[i])\nend\ntable.sort(sorted)\nreturn sorted[#sorted - 1]}lua"
+  },
+  "patterns_used": ["array_copy", "table_sort", "index_access", "wf_vars_direct"],
+  "difficulty": "medium"
+}

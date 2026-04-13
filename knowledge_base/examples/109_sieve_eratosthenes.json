@@ -1,0 +1,20 @@
+{
+  "id": "109_sieve_eratosthenes",
+  "title": "Решето Эратосфена — простые числа до limit",
+  "description": "Генерация всех простых чисел от 2 до limit с помощью классического алгоритма решета Эратосфена",
+  "keywords": ["простые числа", "prime", "решето", "sieve", "эратосфен", "eratosthenes", "генерация"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "limit": 30
+      }
+    }
+  },
+  "user_request": "Верни массив всех простых чисел от 2 до limit используя решето Эратосфена",
+  "expected_output": {
+    "primes": "lua{local sieve = {}\nfor i = 2, wf.vars.limit do\n  sieve[i] = true\nend\nfor i = 2, math.sqrt(wf.vars.limit) do\n  if sieve[i] then\n    for j = i * i, wf.vars.limit, i do\n      sieve[j] = false\n    end\n  end\nend\nlocal primes = _utils.array.new()\nfor i = 2, wf.vars.limit do\n  if sieve[i] then\n    table.insert(primes, i)\n  end\nend\nreturn primes}lua"
+  },
+  "patterns_used": ["sieve_algorithm", "nested_loop", "array_creation", "math_sqrt"],
+  "difficulty": "hard"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "93_key_value_mapping",
+  "title": "Построение таблицы соответствия (ключ-значение) из массива объектов",
+  "description": "Построение словаря из массива объектов: одно поле становится ключом, другое — значением. Пропускаются пустые или nil значения. Результат — таблица { [key] = value }, НЕ массив объектов.",
+  "keywords": ["таблица соответствия", "соответствие", "mapping", "ключ значение", "key value", "таблицу", "из массива", "словарь", "маппинг", "построй таблицу", "id ->"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [
+          {"code": "A", "name": "Alpha"},
+          {"code": "B", "name": ""},
+          {"code": "C", "name": "Charlie"}
+        ]
+      }
+    }
+  },
+  "user_request": "Построй таблицу соответствия code -> name из массива items, пропуская пустые name",
+  "expected_output": {
+    "mapping": "lua{local items = wf.vars.items\nlocal result = {}\nfor _, item in ipairs(items) do\n  local val = item.name\n  if val and val ~= \"\" then\n    result[item.code] = val\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["key_value_mapping", "empty_skip", "wf_vars_direct", "table_as_dict"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "113_anagram_check",
+  "title": "Проверка анаграммы двух строк",
+  "description": "Проверка, являются ли две строки анаграммами (содержат одинаковые символы в любом порядке) через сортировку символов",
+  "keywords": ["анаграмма", "anagram", "проверка", "символы", "сортировка", "сравнение строк"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "str1": "listen",
+        "str2": "silent"
+      }
+    }
+  },
+  "user_request": "Проверь, являются ли две строки анаграммами (содержат одинаковые символы в любом порядке)",
+  "expected_output": {
+    "isAnagram": "lua{local function sortStr(s)\n  local chars = _utils.array.new()\n  for i = 1, #s do\n    table.insert(chars, s:sub(i, i))\n  end\n  table.sort(chars)\n  return table.concat(chars)\nend\nreturn sortStr(wf.vars.str1) == sortStr(wf.vars.str2)}lua"
+  },
+  "patterns_used": ["string_iteration", "table_sort", "helper_function", "string_comparison"],
+  "difficulty": "easy"
+}

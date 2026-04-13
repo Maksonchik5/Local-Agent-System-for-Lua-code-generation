@@ -1,0 +1,20 @@
+{
+  "id": "99_string_reverse_palindrome",
+  "title": "Разворот строки и проверка палиндрома",
+  "description": "Разворот строки посимвольно через цикл от #s до 1. Классический Lua-паттерн для работы со строками. Также используется для проверки палиндрома.",
+  "keywords": ["разверни", "обратный", "палиндром", "переверни", "зеркально", "наоборот", "строку наоборот"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "word": "топот"
+      }
+    }
+  },
+  "user_request": "Проверь, является ли строка палиндромом",
+  "expected_output": {
+    "isPalindrome": "lua{local w = wf.vars.word\nlocal reversed = ''\nfor i = #w, 1, -1 do\n  reversed = reversed .. w:sub(i, i)\nend\nreturn w == reversed}lua"
+  },
+  "patterns_used": ["string_reverse", "reverse_loop", "palindrome_check", "wf_vars_direct"],
+  "difficulty": "medium"
+}

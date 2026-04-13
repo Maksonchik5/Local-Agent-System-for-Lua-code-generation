@@ -1,0 +1,20 @@
+{
+  "id": "91_avg_skip_nil",
+  "title": "Среднее значение массива с пропуском nil и нечисловых элементов",
+  "description": "Вычисление среднего арифметического массива, в котором могут быть nil и нечисловые значения. Необходимо пропускать nil и элементы, не являющиеся числами.",
+  "keywords": ["среднее", "average", "mean", "среднее значение", "числа", "numbers", "массив", "array", "посчитай среднее"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "values": [10, null, 20, "invalid", 30, null, 40]
+      }
+    }
+  },
+  "user_request": "Вычисли среднее значение массива чисел, но игнорируй nil и нечисловые элементы",
+  "expected_output": {
+    "average": "lua{local sum = 0\nlocal count = 0\nfor i = 1, #wf.vars.values do\n  local v = wf.vars.values[i]\n  if type(v) == \"number\" then\n    sum = sum + v\n    count = count + 1\n  end\nend\nif count == 0 then return 0 end\nreturn sum / count}lua"
+  },
+  "patterns_used": ["array_iteration_by_index", "nil_skip", "type_check", "average_calculation"],
+  "difficulty": "medium"
+}

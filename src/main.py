@@ -1,6 +1,5 @@
 """FastAPI entrypoint для LocalScript API."""
 
-import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -28,9 +27,17 @@ app = FastAPI(
 
 
 class GenerateRequest(BaseModel):
-    """Публичный контракт организаторов"""
+    """Публичный контракт организаторов.
+    
+    context_json можно передать отдельно (опционально), а если он встроен
+    прямо в текст prompt — его извлечёт parse_input_node внутри workflow.
+    """
 
     prompt: str = Field(..., description="Текст задачи на естественном языке")
+    context_json: dict[str, Any] | None = Field(
+        default=None,
+        description="Опциональный JSON-контекст: {'wf': {'vars': {...}}}",
+    )
 
 
 class GenerateResponse(BaseModel):
@@ -45,48 +52,6 @@ class HealthResponse(BaseModel):
     status: str
 
 
-def extract_context_from_prompt(prompt: str) -> tuple[str, dict[str, Any]]:
-    """Пытается извлечь JSON-контекст из prompt.
-
-    Поддерживает сценарий, когда пользователь передаёт и текст задачи, и JSON
-    в одном поле `prompt`. Если JSON не найден, возвращает пустой контекст.
-    """
-    decoder = json.JSONDecoder()
-
-    for start_index, char in enumerate(prompt):
-        if char != "{":
-            continue
-
-        try:
-            parsed, end_index = decoder.raw_decode(prompt[start_index:])
-        except json.JSONDecodeError:
-            continue
-
-        if not isinstance(parsed, dict):
-            continue
-
-        cleaned_prompt = (prompt[:start_index] + prompt[start_index + end_index:]).strip()
-        return cleaned_prompt or prompt.strip(), parsed
-
-    return prompt.strip(), {}
-
-
-def generate_lua_code(prompt: str) -> str:
-    """Адаптер между публичным API и внутренним workflow."""
-    user_request, context_json = extract_context_from_prompt(prompt)
-
-    result = run_lua_workflow(
-        user_request=user_request,
-        context_json=context_json,
-    )
-
-    code = result.get("code")
-    if not code:
-        raise ValueError("Workflow не вернул code")
-
-    return code
-
-
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Простой health-check."""
@@ -97,7 +62,15 @@ def health() -> HealthResponse:
 def generate(request: GenerateRequest) -> GenerateResponse:
     """Сгенерировать Lua-код по публичному контракту."""
     try:
-        code = generate_lua_code(request.prompt)
+        result = run_lua_workflow(
+            user_request=request.prompt,
+            context_json=request.context_json or {},
+        )
+        code = result.get("code")
+        if not code:
+            raise ValueError("Workflow не вернул code")
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

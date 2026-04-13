@@ -1,0 +1,24 @@
+{
+  "id": "111_matrix_transpose",
+  "title": "Транспонирование матрицы",
+  "description": "Транспонирование двумерной матрицы: строки становятся столбцами, столбцы — строками",
+  "keywords": ["транспонирование", "transpose", "матрица", "матрицу", "матриц", "matrix", "строки", "столбцы", "двумерный", "создай матрицу", "заполни матрицу", "заполнение матрицы", "rows", "cols"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "matrix": [
+          [1, 2, 3],
+          [4, 5, 6],
+          [7, 8, 9]
+        ]
+      }
+    }
+  },
+  "user_request": "Транспонируй матрицу (строки станут столбцами)",
+  "expected_output": {
+    "transposed": "lua{local rows = #wf.vars.matrix\nlocal cols = #wf.vars.matrix[1]\nlocal result = _utils.array.new()\nfor j = 1, cols do\n  local row = _utils.array.new()\n  for i = 1, rows do\n    table.insert(row, wf.vars.matrix[i][j])\n  end\n  table.insert(result, row)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["nested_loop", "matrix_operations", "array_creation", "index_swap"],
+  "difficulty": "medium"
+}

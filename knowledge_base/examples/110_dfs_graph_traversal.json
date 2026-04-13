@@ -1,0 +1,26 @@
+{
+  "id": "110_dfs_graph_traversal",
+  "title": "Обход графа в глубину (DFS)",
+  "description": "Обход графа в глубину начиная с заданного узла. Возвращает массив посещенных узлов в порядке обхода.",
+  "keywords": ["dfs", "обход в глубину", "граф", "graph", "поиск", "рекурсия", "посещенные"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "graph": {
+          "A": ["B", "C"],
+          "B": ["D"],
+          "C": [],
+          "D": []
+        },
+        "startNode": "A"
+      }
+    }
+  },
+  "user_request": "Выполни обход графа в глубину начиная с узла startNode. Верни массив посещенных узлов",
+  "expected_output": {
+    "visited": "lua{local visited = {}\nlocal result = _utils.array.new()\nlocal function dfs(node)\n  visited[node] = true\n  table.insert(result, node)\n  if wf.vars.graph[node] then\n    for _, neighbor in ipairs(wf.vars.graph[node]) do\n      if not visited[neighbor] then\n        dfs(neighbor)\n      end\n    end\n  end\nend\ndfs(wf.vars.startNode)\nreturn result}lua"
+  },
+  "patterns_used": ["dfs", "recursion", "graph_traversal", "visited_tracking", "array_creation"],
+  "difficulty": "hard"
+}

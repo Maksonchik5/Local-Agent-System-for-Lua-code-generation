@@ -1,0 +1,21 @@
+{
+  "id": "112_levenstein_distance",
+  "title": "Расстояние Левенштейна между строками",
+  "description": "Вычисление минимального количества вставок, удалений и замен для превращения одной строки в другую (динамическое программирование)",
+  "keywords": ["левенштейн", "levenstein", "редакционное расстояние", "edit distance", "сравнение строк", "динамика", "dp"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "s1": "kitten",
+        "s2": "sitting"
+      }
+    }
+  },
+  "user_request": "Вычисли расстояние Левенштейна между двумя строками (минимальное количество вставок, удалений и замен для превращения одной строки в другую)",
+  "expected_output": {
+    "distance": "lua{local s1, s2 = wf.vars.s1, wf.vars.s2\nlocal m, n = #s1, #s2\nlocal dp = {}\nfor i = 0, m do\n  dp[i] = {}\n  dp[i][0] = i\nend\nfor j = 0, n do\n  dp[0][j] = j\nend\nfor i = 1, m do\n  for j = 1, n do\n    if s1:sub(i, i) == s2:sub(j, j) then\n      dp[i][j] = dp[i-1][j-1]\n    else\n      dp[i][j] = 1 + math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])\n    end\n  end\nend\nreturn dp[m][n]}lua"
+  },
+  "patterns_used": ["dynamic_programming", "nested_loop", "2d_array", "string_comparison", "min_function"],
+  "difficulty": "hard"
+}

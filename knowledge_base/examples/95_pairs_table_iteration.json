@@ -1,0 +1,20 @@
+{
+  "id": "95_pairs_table_iteration",
+  "title": "Итерация по таблице (ключ-значение) через pairs",
+  "description": "Итерация по всем полям таблицы с использованием pairs(). Используется когда нужно обработать произвольные ключи таблицы, а не массив с числовыми индексами. Для массивов используйте ipairs или цикл по индексам.",
+  "keywords": ["ключи", "поля", "таблица", "перебери", "все ключи", "pairs", "получи все"],
+  "task_type": "table_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "config": {"host": "localhost", "port": 8080, "debug": true}
+      }
+    }
+  },
+  "user_request": "Получи все ключи из таблицы config и верни их отсортированными",
+  "expected_output": {
+    "keys": "lua{local keys = {}\nfor k in pairs(wf.vars.config) do\n  table.insert(keys, k)\nend\ntable.sort(keys)\nreturn keys}lua"
+  },
+  "patterns_used": ["pairs_iteration", "table_keys", "table_sort", "wf_vars_direct"],
+  "difficulty": "easy"
+}

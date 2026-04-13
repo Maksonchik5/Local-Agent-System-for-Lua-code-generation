@@ -1,0 +1,21 @@
+{
+  "id": "92_discount_from_string",
+  "title": "Сумма скидки из price и строки с процентом",
+  "description": "Вычисление суммы скидки когда discountPercent задан строкой с символом процента, например '15%'. Необходимо извлечь число из строки через gsub и tonumber. Важно: tonumber(gsub()) требует двойных скобок — gsub возвращает два значения (результат и количество замен), и без () второе значение попадает как base аргумент tonumber.",
+  "keywords": ["скидка", "discount", "процент", "percent", "price", "цена", "скидка из", "вычисли скидку", "скидку по"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "price": 2000,
+        "discountPercent": "15%"
+      }
+    }
+  },
+  "user_request": "Вычисли сумму скидки по переменным price и discountPercent",
+  "expected_output": {
+    "discountAmount": "lua{local price = wf.vars.price or 0\nlocal discountPercent = wf.vars.discountPercent or \"0\"\nlocal numDiscount = tonumber((discountPercent:gsub(\"[^0-9.-]\", \"\"))) or 0\nlocal discountAmount = (price * numDiscount) / 100\nreturn discountAmount}lua"
+  },
+  "patterns_used": ["string_to_number", "gsub_strip_non_numeric", "parentheses_for_gsub_return", "discount_calculation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

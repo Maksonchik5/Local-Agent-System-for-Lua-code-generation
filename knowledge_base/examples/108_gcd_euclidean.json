@@ -1,0 +1,21 @@
+{
+  "id": "108_gcd_euclidean",
+  "title": "Наибольший общий делитель (алгоритм Евклида)",
+  "description": "Вычисление НОД двух чисел с помощью алгоритма Евклида (остатки от деления)",
+  "keywords": ["нод", "gcd", "евклид", "euclidean", "наибольший общий делитель", "остаток", "делитель"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "a": 48,
+        "b": 18
+      }
+    }
+  },
+  "user_request": "Найди наибольший общий делитель двух чисел используя алгоритм Евклида",
+  "expected_output": {
+    "gcd": "lua{local function gcd(a, b)\n  while b ~= 0 do\n    a, b = b, a % b\n  end\n  return a\nend\nreturn gcd(wf.vars.a, wf.vars.b)}lua"
+  },
+  "patterns_used": ["while_loop", "local_function", "modulo", "multiple_assignment"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "120_matrix_spiral_fill",
+  "title": "Заполнение матрицы по спирали (clockwise)",
+  "description": "Создание матрицы rows x cols и заполнение числами от 1 до rows*cols по спирали по часовой стрелке",
+  "keywords": ["спираль", "spiral", "матрица", "матрицу", "matrix", "заполни", "по часовой", "rows", "cols", "змейка"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "rows": 3,
+        "cols": 3
+      }
+    }
+  },
+  "user_request": "Создай матрицу rows x cols, заполни числами от 1 до rows*cols по спирали по часовой стрелке",
+  "expected_output": {
+    "matrix": "lua{local rows = wf.vars.rows\nlocal cols = wf.vars.cols\nlocal matrix = _utils.array.new()\nfor i = 1, rows do\n  local row = _utils.array.new()\n  for j = 1, cols do\n    table.insert(row, 0)\n  end\n  table.insert(matrix, row)\nend\nlocal top = 1\nlocal bottom = rows\nlocal left = 1\nlocal right = cols\nlocal num = 1\nwhile top <= bottom and left <= right do\n  for j = left, right do\n    matrix[top][j] = num\n    num = num + 1\n  end\n  top = top + 1\n  for i = top, bottom do\n    matrix[i][right] = num\n    num = num + 1\n  end\n  right = right - 1\n  if top <= bottom then\n    for j = right, left, -1 do\n      matrix[bottom][j] = num\n      num = num + 1\n    end\n    bottom = bottom - 1\n  end\n  if left <= right then\n    for i = bottom, top, -1 do\n      matrix[i][left] = num\n      num = num + 1\n    end\n    left = left + 1\n  end\nend\nreturn matrix}lua"
+  },
+  "patterns_used": ["nested_loop", "matrix_creation", "spiral_pattern", "boundary_tracking", "array_creation"],
+  "difficulty": "hard"
+}

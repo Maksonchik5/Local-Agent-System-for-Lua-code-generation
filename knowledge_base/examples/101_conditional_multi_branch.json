@@ -1,0 +1,20 @@
+{
+  "id": "101_conditional_multi_branch",
+  "title": "Множественное ветвление (if-elseif-else)",
+  "description": "Проверка переменной на несколько значений с возвратом разных результатов. Типичный паттерн для статусов, кодов ошибок, категорий. Альтернатива — таблица-маппинг (lookup).",
+  "keywords": ["если", "иначе", "верни", "статус", "active", "paused", "condition", "ветвление", "проверь"],
+  "task_type": "conditional_logic",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "status": "paused"
+      }
+    }
+  },
+  "user_request": "Если переменная status равна 'active' - верни 1, если 'paused' - верни 0, иначе - верни -1",
+  "expected_output": {
+    "code": "lua{local s = wf.vars.status\nif s == 'active' then\n  return 1\nelseif s == 'paused' then\n  return 0\nelse\n  return -1\nend}lua"
+  },
+  "patterns_used": ["if_elseif_else", "string_comparison", "wf_vars_direct"],
+  "difficulty": "easy"
+}
