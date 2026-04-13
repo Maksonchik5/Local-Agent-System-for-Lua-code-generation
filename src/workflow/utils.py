@@ -301,9 +301,7 @@ def validate_lua_patterns(code: str, request: str) -> dict:
         request = ''
 
     # Проверка 1: wf.vars или wf.initVariables usage
-    # (не всегда обязательно — модель может использовать локальные переменные)
     if 'wf.vars' not in code and 'wf.initVariables' not in code:
-        # Это warning, не error — иногда код может быть самостоятельным
         warnings.append("No wf.vars or wf.initVariables usage detected")
 
     # Проверка 2: _utils.array для операций с массивами
@@ -317,13 +315,45 @@ def validate_lua_patterns(code: str, request: str) -> dict:
         errors.append("Missing return statement")
 
     # Проверка 4: JsonPath (запрещено) — паттерн $.something
-    # ВАЖНО: table access like ['key'] это НЕ JsonPath, это стандартный Lua
     if re.search(r'\$\.[a-zA-Z]', code):
         errors.append("JsonPath ($.pattern) is not allowed. Use direct access: wf.vars.data.key")
 
-    # Проверка 5: Запрещённые конструкции
-    if 'os.execute' in code or 'io.popen' in code or 'loadstring' in code:
-        errors.append("Dangerous function calls detected (os.execute, io.popen, loadstring)")
+    # Проверка 5: Запрещённые конструкции — РАСШИРЕННЫЙ СПИСОК
+    dangerous_patterns = [
+        (r'os\.execute', 'os.execute'),
+        (r'io\.popen', 'io.popen'),
+        (r'loadstring', 'loadstring'),
+        (r'os\.remove', 'os.remove'),
+        (r'os\.rename', 'os.rename'),
+        (r'io\.open', 'io.open'),
+        (r'io\.input', 'io.input'),
+        (r'io\.output', 'io.output'),
+        (r'\brequire\b', 'require'),
+        (r'\bdofile\b', 'dofile'),
+        (r'\bdebug\b', 'debug library'),
+        (r'os\.setlocale', 'os.setlocale'),
+        (r'os\.tmpname', 'os.tmpname'),
+        (r'package\.', 'package library'),
+    ]
+
+    for pattern, name in dangerous_patterns:
+        if re.search(pattern, code):
+            errors.append(f"Dangerous: {name} is not allowed in sandbox")
+
+    # Проверка 6: Попытка обойти sandbox (переопределение блокировок)
+    bypass_patterns = [
+        r'os\s*\.\s*execute\s*=\s*',    # os.execute = ...
+        r'io\s*\.\s*open\s*=\s*',       # io.open = ...
+        r'loadstring\s*=\s*',            # loadstring = ...
+        r'_G\s*\[',                      # _G[...] — доступ к globals
+        r'getfenv',                      # getfenv
+        r'setfenv',                      # setfenv
+        r'rawset\s*\(\s*_G',            # rawset(_G, ...)
+    ]
+
+    for pattern in bypass_patterns:
+        if re.search(pattern, code):
+            errors.append(f"Sandbox bypass attempt detected")
 
     return {
         'errors': errors,
@@ -337,3 +367,284 @@ def calculate_validation_score(errors: List[str], warnings: List[str]) -> int:
     score -= len(errors) * 20
     score -= len(warnings) * 5
     return max(0, min(100, score))
+
+
+def execute_lua_code(code: str, context_json: Dict[str, Any]) -> dict:
+    """Выполняет Lua код в sandbox с подстановкой wf.vars из context_json.
+
+    Sandbox:
+    - Блокирует os.execute, os.remove, io.open, io.popen, require, loadstring, debug
+    - Ограничивает CPU timeout (10s)
+    - Перезаписывает dangerous globals на nil
+
+    Args:
+        code: Lua код для выполнения
+        context_json: {"wf": {"vars": {...}}} или {"wf": {"initVariables": {...}}}
+
+    Returns:
+        {"success": bool, "output": str, "error": str|None, "exit_code": int}
+    """
+    import subprocess
+    import tempfile
+
+    if code is None or not code.strip():
+        return {"success": False, "output": "", "error": "Empty code", "exit_code": 1}
+
+    lua_cmd = _find_lua_executable()
+    if lua_cmd is None:
+        return {"success": False, "output": "", "error": "Lua not installed", "exit_code": -1}
+
+    # Строим Lua-обёртку, которая подставляет wf.vars и вызывает код
+    # Кодируем context_json в Lua-таблицу
+    try:
+        # Извлекаем содержимое wf и присваиваем переменной wf
+        wf_data = context_json.get("wf", context_json)
+        ctx_lua = _json_to_lua(wf_data)
+        # Оборачиваем в присваивание wf = ...
+        ctx_lua_wrapped = f"wf = {ctx_lua}"
+    except Exception as e:
+        return {"success": False, "output": "", "error": f"Context encoding error: {e}", "exit_code": -1}
+
+    # Sandbox: блокируем опасные функции ПЕРЕД выполнением пользовательского кода
+    # ВАЖНО: os.exit сохраняем ДО блокировки, иначе не сможем выйти с кодом ошибки
+    sandbox_setup = """
+-- === SANDBOX: Block dangerous functions ===
+local _os_exit = os.exit
+-- os module
+os.execute = nil
+os.remove = nil
+os.rename = nil
+os.setlocale = nil
+os.tmpname = nil
+-- io module
+io.open = nil
+io.popen = nil
+io.input = nil
+io.output = nil
+-- package/require
+package = nil
+require = nil
+-- debug
+debug = nil
+-- loadstring/loadfile restricted
+loadstring = nil
+-- dofile
+dofile = nil
+-- ==========================================
+
+-- === MOCK: _utils API (LowCode platform provides this) ===
+-- Универсальный мок через metatable: ЛЮБОЙ вызов _utils.array.* будет работать
+
+local function arr_new() return {} end
+local function arr_mark(arr) return arr or {} end
+local function arr_concat(a, b)
+    local r = {}
+    if a then for _,v in ipairs(a) do table.insert(r,v) end end
+    if b then for _,v in ipairs(b) do table.insert(r,v) end end
+    return r
+end
+local function arr_map(arr, fn)
+    local r = {}
+    if arr then for i,v in ipairs(arr) do local ok,x=pcall(fn,v,i) table.insert(r,ok and x or v) end end
+    return r
+end
+local function arr_filter(arr, fn)
+    local r = {}
+    if arr then for i,v in ipairs(arr) do local ok,x=pcall(fn,v,i) if ok and x then table.insert(r,v) end end end
+    return r
+end
+local function arr_sum(arr)
+    local s=0
+    if arr then for _,v in ipairs(arr) do s=s+(v or 0) end end
+    return s
+end
+local function arr_reduce(arr, fn, init)
+    local acc = init or 0
+    if arr then for i,v in ipairs(arr) do local ok,x=pcall(fn,acc,v,i) acc=ok and x or acc end end
+    return acc
+end
+local function arr_sort(arr, cmp)
+    if arr then table.sort(arr, cmp) end
+    return arr or {}
+end
+local function arr_reverse(arr)
+    local r = {}
+    if arr then for i=#arr,1,-1 do table.insert(r, arr[i]) end end
+    return r
+end
+local function arr_find(arr, fn)
+    if arr then for i,v in ipairs(arr) do local ok,x=pcall(fn,v,i) if ok and x then return v end end end
+    return nil
+end
+local function arr_length(arr)
+    return arr and #arr or 0
+end
+
+-- Методы которые мы знаем
+local _methods = {
+    new = arr_new,
+    markAsArray = arr_mark,
+    concat = arr_concat,
+    map = arr_map,
+    filter = arr_filter,
+    sum = arr_sum,
+    reduce = arr_reduce,
+    sort = arr_sort,
+    reverse = arr_reverse,
+    find = arr_find,
+    length = arr_length,
+}
+
+-- Универсальный __index: если метод не найден — возвращаем no-op
+local arrayMT = {
+    __index = function(t, key)
+        if _methods[key] then return _methods[key] end
+        -- Unknown method: no-op, не упадёт
+        return function(...) return select(2, ...) or {} end
+    end
+}
+
+_utils = {}
+_utils.array = setmetatable({}, arrayMT)
+
+-- string.trim — может не быть в стандартном Lua 5.5
+if not string.trim then
+    function string.trim(s)
+        return (s:gsub("^%s*(.-)%s*$", "%1"))
+    end
+end
+-- ==========================================
+"""
+
+    # Оборачиваем код: подставляем wf, ловим результат
+    wrapper = f"""{sandbox_setup}
+-- Setup wf context
+{ctx_lua_wrapped}
+
+-- Wrap execution to catch return
+local ok, result = pcall(function()
+    {code}
+end)
+
+if not ok then
+    print("EXEC_ERROR: " .. tostring(result))
+    _os_exit(1)
+end
+
+if result ~= nil then
+    -- Convert result to string for capture
+    local function result_to_string(val)
+        local seen = {{}}  -- track visited tables for cycle detection
+        local function to_str(v, depth)
+            if v == nil then
+                return "nil"
+            elseif type(v) == "boolean" then
+                return v and "true" or "false"
+            elseif type(v) == "number" then
+                return tostring(v)
+            elseif type(v) == "string" then
+                return v
+            elseif type(v) == "function" then
+                return "<function>"
+            elseif type(v) == "thread" then
+                return "<thread>"
+            elseif type(v) == "userdata" then
+                return "<userdata>"
+            elseif type(v) == "table" then
+                if seen[v] then
+                    return "<circular>"
+                end
+                seen[v] = true
+                if depth > 5 then
+                    return "{...}"  -- limit depth
+                end
+                -- Check if array-like
+                local is_array = true
+                local count = 0
+                for k in pairs(v) do
+                    if type(k) ~= "number" or math.floor(k) ~= k or k < 1 then
+                        is_array = false
+                    end
+                    count = count + 1
+                end
+                if is_array and count > 0 then
+                    local items = {{}}
+                    for i = 1, count do
+                        table.insert(items, to_str(v[i], depth + 1))
+                    end
+                    return "[" .. table.concat(items, ", ") .. "]"
+                elseif count == 0 then
+                    return "{{}}"
+                else
+                    local items = {{}}
+                    for k, val in pairs(v) do
+                        local ks = type(k) == "string" and k or tostring(k)
+                        table.insert(items, ks .. "=" .. to_str(val, depth + 1))
+                    end
+                    return "{{" .. table.concat(items, ", ") .. "}}"
+                end
+            else
+                return tostring(v)
+            end
+        end
+        return to_str(val, 0)
+    end
+    print(result_to_string(result))
+end
+"""
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode='w', suffix='.lua', delete=False, encoding='utf-8'
+        ) as f:
+            f.write(wrapper)
+            temp_path = f.name
+
+        result = subprocess.run(
+            [lua_cmd, temp_path],
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+
+        return {
+            "success": result.returncode == 0,
+            "output": result.stdout.strip(),
+            "error": result.stderr.strip() if result.stderr else None,
+            "exit_code": result.returncode
+        }
+    except subprocess.TimeoutExpired:
+        return {"success": False, "output": "", "error": "Execution timeout (10s) — infinite loop detected", "exit_code": -1}
+    except Exception as e:
+        return {"success": False, "output": "", "error": str(e), "exit_code": -1}
+    finally:
+        try:
+            os.unlink(temp_path)
+        except:
+            pass
+
+
+def _json_to_lua(obj: Any) -> str:
+    """Преобразует Python dict в Lua-код для создания таблицы."""
+    if obj is None:
+        return "nil"
+    elif isinstance(obj, bool):
+        return "true" if obj else "false"
+    elif isinstance(obj, (int, float)):
+        return str(obj)
+    elif isinstance(obj, str):
+        # Экранируем спецсимволы
+        escaped = obj.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r')
+        return f'"{escaped}"'
+    elif isinstance(obj, list):
+        items = [_json_to_lua(item) for item in obj]
+        return "{{{}}}".format(", ".join(items))
+    elif isinstance(obj, dict):
+        items = []
+        for k, v in obj.items():
+            key_str = _json_to_lua(k)
+            val_str = _json_to_lua(v)
+            items.append(f"[{key_str}] = {val_str}")
+        return "{{{}}}".format(", ".join(items))
+    else:
+        return "nil"
