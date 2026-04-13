@@ -1,0 +1,24 @@
+{
+  "id": "45_average_order_total",
+  "title": "Среднее значение total по заказам",
+  "description": "Вычисление среднего total по массиву orders",
+  "keywords": ["среднее", "average", "orders", "total", "массив", "заказы", "число"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "orders": [
+          {"id": 1, "total": 100},
+          {"id": 2, "total": 150},
+          {"id": 3, "total": 50}
+        ]
+      }
+    }
+  },
+  "user_request": "Вычисли среднее значение поля total в массиве orders",
+  "expected_output": {
+    "averageTotal": "lua{local sum = 0\nlocal count = 0\nfor _, order in ipairs(wf.vars.orders) do\n  if order.total ~= nil then\n    sum = sum + order.total\n    count = count + 1\n  end\nend\nif count == 0 then\n  return 0\nend\nreturn sum / count}lua"
+  },
+  "patterns_used": ["array_iteration", "average_calculation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

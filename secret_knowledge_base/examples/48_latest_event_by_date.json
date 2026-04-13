@@ -1,0 +1,24 @@
+{
+  "id": "48_latest_event_by_date",
+  "title": "Поиск последнего события по дате",
+  "description": "Выбор события с максимальным createdAt в ISO-формате",
+  "keywords": ["последнее", "latest", "event", "date", "createdAt", "iso", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "events": [
+          {"id": 1, "createdAt": "2024-01-10T12:00:00Z", "status": "NEW"},
+          {"id": 2, "createdAt": "2024-01-12T09:15:00Z", "status": "DONE"},
+          {"id": 3, "createdAt": "2024-01-11T18:20:00Z", "status": "IN_PROGRESS"}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди в массиве events событие с самой поздней датой createdAt",
+  "expected_output": {
+    "latestEvent": "lua{local latest = nil\nfor _, event in ipairs(wf.vars.events) do\n  if latest == nil or event.createdAt > latest.createdAt then\n    latest = event\n  end\nend\nreturn latest}lua"
+  },
+  "patterns_used": ["array_search", "max_by_field", "wf_vars_direct"],
+  "difficulty": "medium"
+}

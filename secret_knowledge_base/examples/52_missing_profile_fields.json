@@ -1,0 +1,25 @@
+{
+  "id": "52_missing_profile_fields",
+  "title": "Поиск отсутствующих полей профиля",
+  "description": "Возврат массива обязательных полей профиля, которые пусты или не заданы",
+  "keywords": ["missing", "profile", "поля", "отсутствуют", "валидация", "required"],
+  "task_type": "type_checking",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "profile": {
+          "firstName": "Ivan",
+          "lastName": "",
+          "email": null,
+          "phone": "+79990000000"
+        }
+      }
+    }
+  },
+  "user_request": "Верни массив обязательных полей профиля, которые отсутствуют или пусты",
+  "expected_output": {
+    "missingFields": "lua{local result = _utils.array.new()\nlocal profile = wf.vars.profile or {}\nlocal required = {'firstName', 'lastName', 'email', 'phone'}\nfor _, field in ipairs(required) do\n  local value = profile[field]\n  if value == nil or tostring(value) == '' then\n    table.insert(result, field)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["required_fields_check", "array_creation", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "46_string_to_boolean_flag",
+  "title": "Преобразование строки в булев флаг",
+  "description": "Преобразование значения yes/true/1 в true, остальных — в false",
+  "keywords": ["boolean", "true", "false", "строка", "флаг", "yes", "конвертируй"],
+  "task_type": "type_checking",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "consentStr": "YES"
+      }
+    }
+  },
+  "user_request": "Преобразуй переменную consentStr в булев флаг",
+  "expected_output": {
+    "consentFlag": "lua{local value = wf.vars.consentStr\nif value == nil then\n  return false\nend\nvalue = tostring(value):lower()\nreturn value == 'yes' or value == 'true' or value == '1'}lua"
+  },
+  "patterns_used": ["string_normalization", "boolean_conversion", "wf_vars_direct"],
+  "difficulty": "easy"
+}

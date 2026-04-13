@@ -1,0 +1,25 @@
+{
+  "id": "49_count_error_logs",
+  "title": "Подсчёт ошибок в логах",
+  "description": "Подсчёт количества элементов logs с level = ERROR",
+  "keywords": ["логи", "error", "logs", "count", "ошибки", "подсчитай", "level"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "logs": [
+          {"level": "INFO", "message": "start"},
+          {"level": "ERROR", "message": "failed to connect"},
+          {"level": "ERROR", "message": "timeout"},
+          {"level": "WARN", "message": "retry"}
+        ]
+      }
+    }
+  },
+  "user_request": "Подсчитай количество записей с уровнем ERROR в массиве logs",
+  "expected_output": {
+    "errorCount": "lua{local count = 0\nfor _, item in ipairs(wf.vars.logs) do\n  if item.level == 'ERROR' then\n    count = count + 1\n  end\nend\nreturn count}lua"
+  },
+  "patterns_used": ["array_iteration", "conditional_count", "wf_vars_direct"],
+  "difficulty": "easy"
+}
