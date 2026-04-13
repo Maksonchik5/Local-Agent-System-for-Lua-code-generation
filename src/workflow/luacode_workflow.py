@@ -232,8 +232,22 @@ def generate_code_node(state: LuaWorkflowState) -> dict:
         else:
             examples_block = "\n\nReference:\n" + retrieved_examples[:300]
 
-    # Add nil warning if needed
-    nil_hint = f"\n\n⚠️ WARNING: The input data contains NULL/None values. DO NOT use ipairs() — it stops at first nil. Use `for i = 1, #arr do` instead." if nil_warning else ""
+    # Analyze context for nil/null values — warn model about ipairs danger
+    has_nil = _check_for_nil_in_context(context_json)
+
+    # Additional nil warning if context data actually contains nil
+    nil_hint = ""
+    if has_nil:
+        nil_hint = (
+            "\n\n⚠️ INPUT DATA CONTAINS NIL/NULL VALUES."
+            "\nYou MUST skip nil elements. Example pattern:"
+            "\n  for i = 1, #values do"
+            "\n    local v = values[i]"
+            "\n    if type(v) == \"number\" then"
+            "\n      -- process v"
+            "\n    end"
+            "\n  end"
+        )
 
     system_prompt = """You are a Lua 5.5 expert for a LowCode workflow platform.
 Generate ONLY raw, executable Lua code based on the task.
@@ -246,6 +260,7 @@ RULES:
 5. OUTPUT ONLY pure Lua code. NO markdown fences, NO explanations, NO comments about what you do.
 6. Be concise but complete — generate ALL necessary code to solve the task.
 7. Handle nil and empty values: use `or` fallbacks, check for nil/empty before operations.
+8. NEVER use ipairs — it stops at first nil. Always use: for i = 1, #arr do ... end
 
 VARIABLE ACCESS PATTERNS:
 - Read variable: wf.vars.myVar
@@ -257,7 +272,7 @@ VARIABLE ACCESS PATTERNS:
 
 IMPORTANT PRINCIPLES:
 - Built-in functions return ITERATORS (like gmatch) — use `for ... in` loops, NOT `#`
-- When arrays may contain nil values — iterate by index (`for i=1,#arr`), NOT ipairs
+- NEVER use ipairs under any circumstances — always iterate by index
 - Always validate input: check type(), check for nil, check for empty before operations
 - Use _utils.array methods when available: new(), markAsArray(), concat(), map(), filter(), sum()
 """
@@ -317,117 +332,50 @@ def test_execute_node(state: LuaWorkflowState) -> dict:
         "iterations_log": log,
     }
 
-
-def check_result_node(state: LuaWorkflowState) -> dict:
-    """Node 6: LLM checks if execution result matches the task.
-
-    LLM анализирует:
-    1. Task — что просил пользователь
-    2. Code — какой код сгенерирован
-    3. Output — что получилось при выполнении
-    и решает: результат верный или нет.
-    """
-    user_request = state['user_request']
-    code = state.get('generated_code', '') or ''
-    test_output = state.get('test_output', '') or ''
-    test_success = state.get('test_success', False)
-    context_json = state.get('context_json', {}) or {}
-    if not test_success:
-        # Ошибка выполнения: пробуем взять сообщение из test_output
-        # (там "EXEC_ERROR: ...") или из test_error (stderr)
-        error_msg = (state.get('test_error') or '') or (state.get('test_output') or '')
-        if not error_msg:
-            error_msg = 'Unknown error'
-        # Если сообщение слишком длинное — обрезаем
-        if len(error_msg) > 500:
-            error_msg = error_msg[:500] + '...'
-        return {
-            "semantic_valid": False,
-            "semantic_feedback": f"Code execution failed: {error_msg}",
-        }
-
-    system_prompt = """You are a Lua code correctness expert.
-Analyze whether the code execution result matches the user's task.
-
-IMPORTANT RULES:
-1. Judge based on the ACTUAL INPUT data provided, not hypothetical edge cases.
-2. If the output is reasonable for the given input — mark as correct.
-3. Do NOT penalize for edge cases that don't exist in the test data.
-4. Focus on: does the code solve the task for THIS input?
-
-Output STRICT JSON:
-{"correct": true/false, "explanation": "why", "expected_pattern": "brief description of what output should look like"}
-
-Rules:
-- correct: true if output matches what user asked for THE GIVEN INPUT
-- explanation: short reason (1 sentence max)
-- expected_pattern: what the output should look like"""
-
-    user_prompt = f"""Task: {user_request}
-
-Input data: {json.dumps(context_json, ensure_ascii=False)[:300]}
-
-Generated code:
-```lua
-{code}
-```
-
-Execution output:
-{test_output}
-
-Does the output correctly solve the task for the given input?"""
-
-    llm = get_chat_model(temperature=0.1)
-    response = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)])
-
-    # Parse JSON decision
-    try:
-        content = response.content.strip()
-        json_match = re.search(r'\{.*\}', content, re.DOTALL)
-        if json_match:
-            decision = json.loads(json_match.group(0))
-        else:
-            decision = json.loads(content)
-    except (json.JSONDecodeError, TypeError):
-        decision = {"correct": True, "explanation": "parse error, assuming correct"}
-
-    is_correct = decision.get("correct", True)
-    feedback = decision.get("explanation", "")
-
-    log = state.get('iterations_log', []) + [
-        {"step": "semantic_check", "correct": is_correct, "explanation": feedback}
-    ]
-
-    return {
-        "semantic_valid": is_correct,
-        "semantic_feedback": feedback,
-        "iterations_log": log,
-    }
-
-
 def refine_code_node(state: LuaWorkflowState) -> dict:
     """Node 7: Fix errors. Full context + user request + examples.
 
     Ключевые улучшения:
     1. Передаём user_request — LLM понимает задачу
     2. Передаём retrieved_examples — паттерны правильного кода
-    3. Чёткие инструкции: НЕ копировать ошибку, ПЕРЕПИСАТЬ код
+    3. Передаём test_output — фактический результат выполнения
+    4. Передаём context_json — входные данные, чтобы LLM поняла РАЗНИЦУ между
+       ожидаемым и фактическим результатом (напр. 25 vs 10)
+    5. Чёткие инструкции: НЕ копировать ошибку, ПЕРЕПИСАТЬ код
+    6. Берём ошибки из ВСЕХ источников: validation + test_execute + semantic
     """
     code = state['generated_code']
     user_request = state['user_request']
-    errors = state.get('validation_errors', []) or []
+    validation_errors = state.get('validation_errors', []) or []
     semantic_feedback = state.get('semantic_feedback', '') or ''
     retrieved_examples = state.get('retrieved_examples', '')
+    context_json = state.get('context_json', {}) or {}
+    test_output = state.get('test_output', '') or ''
+    test_success = state.get('test_success', True)
 
-    # Combine all issues
-    all_issues = errors[:]
+    # Collect errors from ALL sources
+    all_issues = validation_errors[:]
+
+    # Runtime error — самый важный источник
+    if not test_success:
+        test_err = state.get('test_error', '') or ''
+        exec_error = test_output or test_err
+        if exec_error:
+            # Clean up Windows paths
+            clean_err = re.sub(r'C:\\Users\\[^\\]+\\AppData\\Local\\Temp\\[^\\]+\.lua:\d+:', 'line:', exec_error)
+            clean_err = re.sub(r'/tmp/[^/]+\.lua:\d+:', 'line:', clean_err)
+            all_issues.append(f"Runtime error: {clean_err.strip()}")
+    elif test_output:
+        # Код выполнился, но результат может быть неправильным
+        # Передаём фактический output чтобы refine увидел разницу
+        all_issues.append(f"Actual output: {test_output[:300]}")
+
     if semantic_feedback:
         all_issues.append(f"Semantic issue: {semantic_feedback}")
 
     # Clean up error messages — remove Windows paths for clarity
     clean_issues = []
-    for e in all_issues[:4]:
-        # Убираем длинные пути Windows
+    for e in all_issues[:5]:
         clean_e = re.sub(r'C:\\Users\\[^\\]+\\AppData\\Local\\Temp\\[^\\]+\.lua:\d+:', 'line:', e)
         clean_e = re.sub(r'/tmp/[^/]+\.lua:\d+:', 'line:', clean_e)
         clean_issues.append(f"- {clean_e}")
@@ -441,6 +389,11 @@ def refine_code_node(state: LuaWorkflowState) -> dict:
             examples_section = "\n\nReference examples from knowledge base:\n"
             for i, cb in enumerate(code_blocks[:2], 1):
                 examples_section += f"\n--- Example {i} ---\n{cb.strip()}\n"
+
+    # Summarize input data for the model
+    input_summary = ""
+    if context_json:
+        input_summary = f"\nINPUT DATA: {json.dumps(context_json, ensure_ascii=False)[:500]}"
 
     system_prompt = """You are a Lua code repair expert for a LowCode platform.
 Your job is to REWRITE the broken code so it correctly solves the user's task.
@@ -460,21 +413,33 @@ COMMON ERRORS TO FIX:
 - `attempt to index a nil value`: Check if variable exists before accessing nested fields.
   RIGHT: local val = wf.vars.myVar or default_value
 
+- `ipairs stops at first nil`: If array may contain nil values, DO NOT use ipairs.
+  WRONG: for _, v in ipairs(arr) do ... end  — stops at first nil!
+  RIGHT: for i = 1, #arr do local v = arr[i]; if v ~= nil then ... end end
+
+- `Wrong result for given input`: Compare ACTUAL OUTPUT with what the task expects.
+  If input is [10,null,20,"invalid",30,null,40] and output is 10 but expected is 25 —
+  the code only processes the first element. Check loop termination.
+
 - Missing return: Always add `return <result>` at the end.
 
 DO NOT:
 - Copy the error message into the code
 - Add error strings to the output
-- Leave the code broken — REWRITE it completely if needed"""
+- Leave the code broken — REWRITE it completely if needed
+- Return the same code if it produces wrong output — something MUST change"""
 
     user_prompt = f"""USER'S TASK: {user_request}
+{input_summary}
 
 BROKEN CODE:
 ```lua
 {code}
 ```
 
-ERRORS:
+ACTUAL OUTPUT: {test_output if test_success else "(execution failed)"}
+
+ERRORS AND ISSUES:
 {chr(10).join(clean_issues) if clean_issues else "(no specific errors)"}{examples_section}
 
 Rewrite the code to correctly solve the user's task. Output ONLY the complete fixed Lua code:"""
