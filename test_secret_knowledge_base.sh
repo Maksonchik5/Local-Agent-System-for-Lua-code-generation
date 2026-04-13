@@ -6,7 +6,7 @@ OUTPUT_FILE="${OUTPUT_FILE:-secret_knowledge_base_test_results.txt}"
 
 : > "$OUTPUT_FILE"
 
-for file in $(find secret_knowledge_base/examples -maxdepth 1 -type f -name '*.json' | sort | head -n 20); do
+for file in $(find secret_knowledge_base/examples -maxdepth 1 -type f -name '*.json' | sort); do
   echo "Processing $file..."
 
   payload="$(

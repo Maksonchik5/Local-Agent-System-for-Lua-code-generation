@@ -1,0 +1,41 @@
+services:
+  localscriptlua:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      - ollama
+      - ollama-init
+
+  ollama:
+    image: ollama/ollama
+    ports: ["11434:11434"]
+    volumes: [ollama_data:/root/.ollama]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: ["gpu"]
+              count: 1
+
+  ollama-init:
+    image: ollama/ollama
+    volumes: [ollama_data:/root/.ollama]
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    depends_on:
+      - ollama
+    entrypoint: ["/bin/sh", '-c']
+    command: >
+      "
+      until ollama list > /dev/null 2>&1; do
+        echo 'Waiting for Ollama server...';
+        sleep 2;
+      done;
+      ollama pull qwen2.5-coder:3b
+      "
+
+volumes:
+  ollama_data:
