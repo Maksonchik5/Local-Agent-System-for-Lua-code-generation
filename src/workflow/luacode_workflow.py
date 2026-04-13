@@ -15,7 +15,6 @@ from src.workflow.utils import (
     retrieve_examples,
     validate_lua_syntax,
     validate_lua_patterns,
-    calculate_validation_score,
     execute_lua_code,
 )
 
@@ -563,6 +562,15 @@ def route_after_validate(state: LuaWorkflowState) -> Literal["test_execute", "re
     return "fallback"
 
 
+def route_after_test_execute(state: LuaWorkflowState) -> Literal["format", "refine", "fallback"]:
+    """test_execute success → format. Crash → refine or fallback."""
+    if state.get('test_success', False):
+        return "format"
+    if state['retry_count'] < state['max_retries']:
+        return "refine"
+    return "fallback"
+
+
 def route_after_semantic(state: LuaWorkflowState) -> Literal["format", "refine", "fallback"]:
     if state.get('semantic_valid', False):
         return "format"
@@ -577,7 +585,7 @@ def route_after_semantic(state: LuaWorkflowState) -> Literal["format", "refine",
 
 def create_lua_workflow_graph() -> StateGraph:
     """
-    Graph with test execution + semantic check:
+    Graph:
 
     parse → clarify →─┬─→ respond_clarify → END
                       │
@@ -585,12 +593,12 @@ def create_lua_workflow_graph() -> StateGraph:
                                                            │
                                               is_valid? ───┤
                                                            │
-                                            └──→ test_execute → check_result →─┬─→ format → END
-                                                                               │
-                                                            semantic_ok? ──────┤
-                                                                               │
-                                             refine → retry → validate ────────┘
-                                             fallback ─────────────────────────┘
+                                            └──→ test_execute →─┬─→ format → END
+                                                                │
+                                                     success? ───┤
+                                                                │
+                                                 refine → retry → validate
+                                                 fallback ──────┘
     """
     workflow = StateGraph(LuaWorkflowState)
 
@@ -600,7 +608,6 @@ def create_lua_workflow_graph() -> StateGraph:
     workflow.add_node("generate", generate_code_node)
     workflow.add_node("validate", validate_code_node)
     workflow.add_node("test_execute", test_execute_node)
-    workflow.add_node("check_result", check_result_node)
     workflow.add_node("refine", refine_code_node)
     workflow.add_node("retry", increment_retry_node)
     workflow.add_node("respond_clarify", respond_clarify_node)
@@ -627,13 +634,10 @@ def create_lua_workflow_graph() -> StateGraph:
         {"test_execute": "test_execute", "refine": "refine", "fallback": "fallback"}
     )
 
-    # After test_execute → check_result
-    workflow.add_edge("test_execute", "check_result")
-
-    # After semantic check: if correct → format, else → refine or fallback
+    # After test_execute: success → format, crash → refine or fallback
     workflow.add_conditional_edges(
-        "check_result",
-        route_after_semantic,
+        "test_execute",
+        route_after_test_execute,
         {"format": "format", "refine": "refine", "fallback": "fallback"}
     )
 

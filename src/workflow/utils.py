@@ -361,13 +361,6 @@ def validate_lua_patterns(code: str, request: str) -> dict:
     }
 
 
-def calculate_validation_score(errors: List[str], warnings: List[str]) -> int:
-    """Расчёт оценки качества кода (0-100)."""
-    score = 100
-    score -= len(errors) * 20
-    score -= len(warnings) * 5
-    return max(0, min(100, score))
-
 
 def execute_lua_code(code: str, context_json: Dict[str, Any]) -> dict:
     """Выполняет Lua код в sandbox с подстановкой wf.vars из context_json.
