@@ -1,0 +1,21 @@
+{
+  "id": "105_moving_average",
+  "title": "Бегущее среднее (скользящее окно)",
+  "description": "Вычисление среднего значения в скользящем окне фиксированного размера. Для каждого окна возвращается одно среднее значение.",
+  "keywords": ["бегущее среднее", "moving average", "скользящее окно", "window", "rolling", "тренд", "сглаживание"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "data": [10, 20, 30, 40, 50, 60],
+        "windowSize": 3
+      }
+    }
+  },
+  "user_request": "Вычисли бегущее среднее с размером окна windowSize",
+  "expected_output": {
+    "movingAvg": "lua{local result = _utils.array.new()\nlocal data = wf.vars.data\nlocal w = wf.vars.windowSize\nfor i = 1, #data - w + 1 do\n  local sum = 0\n  for j = i, i + w - 1 do\n    sum = sum + data[j]\n  end\n  table.insert(result, sum / w)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["nested_loop", "sliding_window", "array_creation", "average_calculation"],
+  "difficulty": "medium"
+}

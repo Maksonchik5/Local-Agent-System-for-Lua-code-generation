@@ -1,0 +1,21 @@
+{
+  "id": "119_matrix_zigzag_fill",
+  "title": "Заполнение матрицы змейкой (zigzag)",
+  "description": "Создание матрицы rows x cols и заполнение числами от 1 до rows*cols: нечётные строки слева направо, чётные — справа налево",
+  "keywords": ["змейка", "zigzag", "матрица", "матрицу", "matrix", "заполни", "нечётная", "чётная", "справа налево", "rows", "cols"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "rows": 3,
+        "cols": 4
+      }
+    }
+  },
+  "user_request": "Создай матрицу rows x cols, заполни числами от 1 до rows*cols змейкой: нечётные строки слева направо, чётные — справа налево",
+  "expected_output": {
+    "matrix": "lua{local rows = wf.vars.rows\nlocal cols = wf.vars.cols\nlocal result = _utils.array.new()\nlocal num = 1\nfor i = 1, rows do\n  local row = _utils.array.new()\n  if i % 2 == 1 then\n    for j = 1, cols do\n      table.insert(row, num)\n      num = num + 1\n    end\n  else\n    local temp = _utils.array.new()\n    for j = 1, cols do\n      table.insert(temp, num)\n      num = num + 1\n    end\n    for j = cols, 1, -1 do\n      table.insert(row, temp[j])\n    end\n  end\n  table.insert(result, row)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["nested_loop", "matrix_creation", "zigzag_pattern", "array_creation"],
+  "difficulty": "medium"
+}

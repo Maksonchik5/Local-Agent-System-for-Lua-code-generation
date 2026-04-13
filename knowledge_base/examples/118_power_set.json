@@ -1,0 +1,20 @@
+{
+  "id": "118_power_set",
+  "title": "Генерация всех подмножеств (power set)",
+  "description": "Генерация всех возможных подмножеств массива (2^n элементов) через побитовую индексацию",
+  "keywords": ["power set", "подмножество", "subset", "комбинаторика", "все подмножества", "битовая маска"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "items": [1, 2, 3]
+      }
+    }
+  },
+  "user_request": "Сгенерируй все возможные подмножества массива (power set)",
+  "expected_output": {
+    "powerSet": "lua{local result = _utils.array.new()\nlocal items = wf.vars.items\nlocal n = #items\nfor i = 0, 2^n - 1 do\n  local subset = _utils.array.new()\n  for j = 1, n do\n    if bit32.band(i, bit32.lshift(1, j - 1)) ~= 0 then\n      table.insert(subset, items[j])\n    end\n  end\n  table.insert(result, subset)\nend\nreturn result}lua"
+  },
+  "patterns_used": ["bitmask", "nested_loop", "array_creation", "combinatorics", "bit32"],
+  "difficulty": "hard"
+}

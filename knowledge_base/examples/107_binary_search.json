@@ -1,0 +1,21 @@
+{
+  "id": "107_binary_search",
+  "title": "Бинарный поиск в отсортированном массиве",
+  "description": "Поиск элемента в отсортированном массиве методом деления пополам. Возвращает индекс или -1 если не найдено.",
+  "keywords": ["бинарный поиск", "binary search", "поиск", "отсортированный", "sorted", "индекс", "деление пополам"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "sorted": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91],
+        "target": 23
+      }
+    }
+  },
+  "user_request": "Найди индекс target в отсортированном массиве используя бинарный поиск, верни -1 если не найдено",
+  "expected_output": {
+    "index": "lua{local left = 1\nlocal right = #wf.vars.sorted\nwhile left <= right do\n  local mid = math.floor((left + right) / 2)\n  if wf.vars.sorted[mid] == wf.vars.target then\n    return mid\n  elseif wf.vars.sorted[mid] < wf.vars.target then\n    left = mid + 1\n  else\n    right = mid - 1\n  end\nend\nreturn -1}lua"
+  },
+  "patterns_used": ["binary_search", "while_loop", "divide_and_conquer", "early_return"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "116_longest_increasing_subseq",
+  "title": "Длина наибольшей возрастающей подпоследовательности (LIS)",
+  "description": "Нахождение длины самой длинной строго возрастающей подпоследовательности массива (динамическое программирование O(n²))",
+  "keywords": ["lis", "возрастающая", "подпоследовательность", "subsequence", "динамика", "dp", "длина"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "nums": [10, 9, 2, 5, 3, 7, 101, 18]
+      }
+    }
+  },
+  "user_request": "Найди длину самой длинной строго возрастающей подпоследовательности",
+  "expected_output": {
+    "lisLength": "lua{local nums = wf.vars.nums\nlocal n = #nums\nif n == 0 then return 0 end\nlocal dp = {}\nfor i = 1, n do\n  dp[i] = 1\nend\nfor i = 2, n do\n  for j = 1, i - 1 do\n    if nums[j] < nums[i] and dp[j] + 1 > dp[i] then\n      dp[i] = dp[j] + 1\n    end\n  end\nend\nlocal maxLen = 0\nfor i = 1, n do\n  if dp[i] > maxLen then\n    maxLen = dp[i]\n  end\nend\nreturn maxLen}lua"
+  },
+  "patterns_used": ["dynamic_programming", "nested_loop", "array_iteration", "max_finding"],
+  "difficulty": "hard"
+}

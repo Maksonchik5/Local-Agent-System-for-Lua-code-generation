@@ -1,0 +1,20 @@
+{
+  "id": "115_arabic_to_roman",
+  "title": "Конвертация арабского числа в римское",
+  "description": "Преобразование натурального числа в римскую запись с использованием жадного алгоритма",
+  "keywords": ["римские", "roman", "арабские", "конвертация", "числа", "грейд", "greedy"],
+  "task_type": "math_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "number": 1994
+      }
+    }
+  },
+  "user_request": "Преобразуй арабское число в римское",
+  "expected_output": {
+    "roman": "lua{local vals = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1}\nlocal syms = {'M', 'CM', 'D', 'CD', 'C', 'XC', 'L', 'XL', 'X', 'IX', 'V', 'IV', 'I'}\nlocal num = wf.vars.number\nlocal result = ''\nfor i = 1, #vals do\n  while num >= vals[i] do\n    result = result .. syms[i]\n    num = num - vals[i]\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["greedy_algorithm", "parallel_arrays", "while_loop", "string_concatenation"],
+  "difficulty": "medium"
+}

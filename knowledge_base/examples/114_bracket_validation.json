@@ -1,0 +1,20 @@
+{
+  "id": "114_bracket_validation",
+  "title": "Проверка валидности скобочной последовательности",
+  "description": "Проверка корректности скобочной последовательности с разными типами скобок: (), [], {}. Использует стек.",
+  "keywords": ["скобки", "brackets", "валидация", "validation", "стек", "stack", "последовательность", "баланс"],
+  "task_type": "string_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "brackets": "([{}])"
+      }
+    }
+  },
+  "user_request": "Проверь, является ли скобочная последовательность валидной (все скобки правильно закрыты в правильном порядке)",
+  "expected_output": {
+    "isValid": "lua{local s = wf.vars.brackets\nlocal stack = _utils.array.new()\nlocal pairs = {[')'] = '(', [']'] = '[', ['}'] = '{'}\nfor i = 1, #s do\n  local ch = s:sub(i, i)\n  if pairs[ch] then\n    if #stack == 0 or stack[#stack] ~= pairs[ch] then\n      return false\n    end\n    stack[#stack] = nil\n  else\n    table.insert(stack, ch)\n  end\nend\nreturn #stack == 0}lua"
+  },
+  "patterns_used": ["stack_algorithm", "string_iteration", "table_lookup", "early_return"],
+  "difficulty": "medium"
+}
