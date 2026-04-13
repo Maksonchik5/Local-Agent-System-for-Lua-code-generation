@@ -80,9 +80,9 @@ def generate_lua_code(prompt: str) -> str:
         context_json=context_json,
     )
 
-    code = result.get("final_code")
+    code = result.get("code")
     if not code:
-        raise ValueError("Workflow не вернул final_code")
+        raise ValueError("Workflow не вернул code")
 
     return code
 

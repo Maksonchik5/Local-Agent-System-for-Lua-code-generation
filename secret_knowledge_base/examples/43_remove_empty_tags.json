@@ -1,0 +1,20 @@
+{
+  "id": "43_remove_empty_tags",
+  "title": "Удаление пустых тегов",
+  "description": "Фильтрация массива tags с удалением пустых и пробельных значений",
+  "keywords": ["удали", "пустые", "tags", "filter", "trim", "массив", "теги"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "tags": ["new", "", "sale", null, "   ", "vip"]
+      }
+    }
+  },
+  "user_request": "Удали из массива tags все пустые и состоящие только из пробелов элементы",
+  "expected_output": {
+    "cleanTags": "lua{local result = _utils.array.new()\nfor _, tag in ipairs(wf.vars.tags) do\n  if tag ~= nil and tostring(tag):match('%S') then\n    table.insert(result, tag)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_filtering", "whitespace_check", "array_creation"],
+  "difficulty": "easy"
+}

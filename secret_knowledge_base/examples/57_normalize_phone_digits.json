@@ -1,0 +1,20 @@
+{
+  "id": "57_normalize_phone_digits",
+  "title": "Нормализация телефона до цифр",
+  "description": "Удаление из телефона всех символов кроме цифр",
+  "keywords": ["телефон", "phone", "normalize", "digits", "очисти", "строка"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "phone": "+7 (999) 123-45-67"
+      }
+    }
+  },
+  "user_request": "Нормализуй телефон из переменной phone, оставив только цифры",
+  "expected_output": {
+    "phoneDigits": "lua{local phone = wf.vars.phone\nif phone == nil then\n  return nil\nend\nreturn tostring(phone):gsub('%D', '')}lua"
+  },
+  "patterns_used": ["string_gsub", "phone_normalization", "wf_vars_direct"],
+  "difficulty": "easy"
+}

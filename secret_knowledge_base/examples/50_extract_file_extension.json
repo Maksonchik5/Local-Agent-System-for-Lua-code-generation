@@ -1,0 +1,20 @@
+{
+  "id": "50_extract_file_extension",
+  "title": "Извлечение расширения файла",
+  "description": "Получение расширения из строки filename",
+  "keywords": ["файл", "filename", "расширение", "extension", "строка", "extract"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "filename": "report.final.csv"
+      }
+    }
+  },
+  "user_request": "Извлеки расширение файла из переменной filename",
+  "expected_output": {
+    "extension": "lua{local filename = wf.vars.filename\nif not filename then\n  return nil\nend\nreturn filename:match('%.([^.]+)$')}lua"
+  },
+  "patterns_used": ["string_match", "file_extension", "wf_vars_direct"],
+  "difficulty": "easy"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "47_build_full_address",
+  "title": "Сборка полного адреса",
+  "description": "Объединение частей адреса в одну строку без пустых значений",
+  "keywords": ["адрес", "address", "объедини", "строка", "city", "street", "house"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "city": "Москва",
+        "street": "Тверская",
+        "house": "7",
+        "apartment": ""
+      }
+    }
+  },
+  "user_request": "Собери полный адрес из city, street, house и apartment, пропуская пустые части",
+  "expected_output": {
+    "fullAddress": "lua{local parts = {}\nlocal values = {wf.vars.city, wf.vars.street, wf.vars.house, wf.vars.apartment}\nfor _, value in ipairs(values) do\n  if value ~= nil and tostring(value) ~= '' then\n    table.insert(parts, tostring(value))\n  end\nend\nreturn table.concat(parts, ', ')}lua"
+  },
+  "patterns_used": ["string_concat", "skip_empty_values", "wf_vars_direct"],
+  "difficulty": "easy"
+}

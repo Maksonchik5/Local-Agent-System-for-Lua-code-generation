@@ -1,0 +1,25 @@
+{
+  "id": "41_count_active_users",
+  "title": "Подсчёт активных пользователей",
+  "description": "Подсчёт количества пользователей с флагом active=true",
+  "keywords": ["подсчитай", "активных", "users", "active", "count", "количество", "массив"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "users": [
+          {"name": "Ivan", "active": true},
+          {"name": "Anna", "active": false},
+          {"name": "Petr", "active": true},
+          {"name": "Olga", "active": true}
+        ]
+      }
+    }
+  },
+  "user_request": "Подсчитай количество активных пользователей в массиве users",
+  "expected_output": {
+    "activeCount": "lua{local count = 0\nfor _, user in ipairs(wf.vars.users) do\n  if user.active == true then\n    count = count + 1\n  end\nend\nreturn count}lua"
+  },
+  "patterns_used": ["array_iteration", "conditional_count", "wf_vars_direct"],
+  "difficulty": "easy"
+}

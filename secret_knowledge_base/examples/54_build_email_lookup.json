@@ -1,0 +1,24 @@
+{
+  "id": "54_build_email_lookup",
+  "title": "Построение справочника email по id",
+  "description": "Создание таблицы вида id -> email из массива users",
+  "keywords": ["lookup", "email", "id", "таблица", "mapping", "users", "справочник"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "users": [
+          {"id": 1, "email": "one@example.com"},
+          {"id": 2, "email": ""},
+          {"id": 3, "email": "three@example.com"}
+        ]
+      }
+    }
+  },
+  "user_request": "Построй таблицу соответствия id -> email из массива users, пропуская пустые email",
+  "expected_output": {
+    "emailLookup": "lua{local result = {}\nfor _, user in ipairs(wf.vars.users) do\n  if user.email ~= nil and user.email ~= '' then\n    result[user.id] = user.email\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["table_build", "skip_empty_values", "wf_vars_direct"],
+  "difficulty": "medium"
+}

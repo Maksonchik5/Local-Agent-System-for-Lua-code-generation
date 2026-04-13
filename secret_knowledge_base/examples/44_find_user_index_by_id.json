@@ -1,0 +1,25 @@
+{
+  "id": "44_find_user_index_by_id",
+  "title": "Поиск индекса пользователя по id",
+  "description": "Возврат позиции пользователя в массиве users по targetUserId",
+  "keywords": ["индекс", "позиция", "id", "пользователь", "find", "users", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "targetUserId": 42,
+        "users": [
+          {"id": 10, "name": "Ivan"},
+          {"id": 42, "name": "Anna"},
+          {"id": 77, "name": "Petr"}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди индекс пользователя в массиве users по targetUserId",
+  "expected_output": {
+    "userIndex": "lua{for index, user in ipairs(wf.vars.users) do\n  if user.id == wf.vars.targetUserId then\n    return index\n  end\nend\nreturn nil}lua"
+  },
+  "patterns_used": ["array_search", "index_return", "wf_vars_direct"],
+  "difficulty": "easy"
+}
