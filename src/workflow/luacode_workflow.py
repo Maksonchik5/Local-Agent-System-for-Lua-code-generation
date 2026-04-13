@@ -279,6 +279,14 @@ IMPORTANT PRINCIPLES:
   RIGHT: local n = tonumber((str:gsub("[^0-9.-]", ""))) or 0  -- () discard second return value
 - Always validate input: check type(), check for nil, check for empty before operations
 - Use _utils.array methods when available: new(), markAsArray(), concat(), map(), filter(), sum()
+
+ALGORITHM PATTERNS — use when task requires:
+- SLIDING WINDOW (moving average): return ARRAY, one value per window position
+  for i = 1, #data - w + 1 do local sum = 0; for j = i, i+w-1 do sum = sum + data[j] end; table.insert(result, sum/w) end
+- GROUPING CONSECUTIVE (RLE, run-length): accumulate count, FLUSH on change
+  count = 1; for i = 2, #s do if s[i]==s[i-1] then count++ else output s[i-1]..count; count=1 end; end; output last group
+- SEARCH (binary, DFS): track visited, use while/recursion with explicit bounds
+- DYNAMIC PROGRAMMING: use local dp = {} table, fill iteratively
 """
 
     user_prompt = f"Task: {user_request}{context_str}{nil_hint}{examples_block}\n\nGenerate Lua code:"
@@ -431,6 +439,12 @@ COMMON ERRORS TO FIX:
   the code only processes the first element. Check loop termination.
 
 - Missing return: Always add `return <result>` at the end.
+
+ALGORITHM PATTERNS — if broken code involves these, use correct pattern:
+- SLIDING WINDOW: must return ARRAY of results, not single scalar
+  for i = 1, #data - w + 1 do local sum = 0; for j = i, i+w-1 do sum = sum + data[j] end; table.insert(result, sum/w) end
+- GROUPING (RLE, run-length): accumulate count, FLUSH when item changes, don't output per-char
+  count = 1; for i = 2, #s do if s[i]==s[i-1] then count++ else output s[i-1]..count; count=1 end; end
 
 DO NOT:
 - Copy the error message into the code

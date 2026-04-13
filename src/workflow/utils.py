@@ -221,7 +221,25 @@ def retrieve_examples(user_request: str, top_k: int = 3) -> str:
         keywords = example.get('keywords', [])
         keyword_bonus = sum(3 for kw in keywords if kw.lower() in user_request.lower())
 
-        total_score = bm25 + keyword_bonus
+        # Partial matching бонус: если токен запроса частично совпадает с токеном документа
+        # (решает проблему "матрицу" vs "матрица", "создай" vs "создание")
+        partial_bonus = 0.0
+        for qt in query_tokens:
+            if len(qt) < 3:
+                continue
+            for dt in doc_tokens:
+                if qt == dt:
+                    continue  # уже учтено в BM25
+                # Один токен содержит другой как подстроку
+                if qt in dt or dt in qt:
+                    partial_bonus += 0.5  # небольшой бонус за partial match
+                # Для русских слов: общий корень (первые len-1 символов)
+                elif len(qt) >= 4 and len(dt) >= 4:
+                    common = min(len(qt), len(dt)) - 1
+                    if qt[:common] == dt[:common]:
+                        partial_bonus += 0.3  # бонус за общий корень
+
+        total_score = bm25 + keyword_bonus + partial_bonus
 
         if total_score > 0:
             examples.append((total_score, example))
@@ -230,7 +248,7 @@ def retrieve_examples(user_request: str, top_k: int = 3) -> str:
     examples.sort(key=lambda x: x[0], reverse=True)
 
     # Порог: отбрасываем примеры с очень низким score
-    min_score = 1.5  # ниже — не релевантны
+    min_score = 1.0  # снижено с 1.5 для partial matching
     top_examples = [(s, e) for s, e in examples if s >= min_score][:top_k]
 
     if not top_examples:
