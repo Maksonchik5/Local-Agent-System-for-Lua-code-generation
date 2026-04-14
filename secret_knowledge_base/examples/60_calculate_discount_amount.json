@@ -1,0 +1,21 @@
+{
+  "id": "60_calculate_discount_amount",
+  "title": "Расчёт суммы скидки",
+  "description": "Расчёт числовой суммы скидки по price и discountPercent",
+  "keywords": ["скидка", "discount", "price", "percent", "расчёт", "процент"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "price": 2000,
+        "discountPercent": "15%"
+      }
+    }
+  },
+  "user_request": "Вычисли сумму скидки по переменным price и discountPercent",
+  "expected_output": {
+    "discountAmount": "lua{local price = tonumber(wf.vars.price) or 0\nlocal percent = tostring(wf.vars.discountPercent or ''):match('(%d+)')\npercent = tonumber(percent) or 0\nreturn price * percent / 100}lua"
+  },
+  "patterns_used": ["percentage_calculation", "string_to_number", "wf_vars_direct"],
+  "difficulty": "easy"
+}

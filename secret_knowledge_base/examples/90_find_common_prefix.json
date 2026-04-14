@@ -1,0 +1,20 @@
+{
+  "id": "90_find_common_prefix",
+  "title": "Поиск общего префикса строк",
+  "description": "Поиск общего префикса для всех строк массива values",
+  "keywords": ["prefix", "common", "strings", "префикс", "общий", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "values": ["interview", "internet", "internal"]
+      }
+    }
+  },
+  "user_request": "Найди общий префикс всех строк в массиве values",
+  "expected_output": {
+    "commonPrefix": "lua{local values = wf.vars.values or {}\nif #values == 0 then\n  return ''\nend\nlocal prefix = tostring(values[1])\nfor i = 2, #values do\n  local current = tostring(values[i])\n  local j = 1\n  while j <= #prefix and j <= #current and prefix:sub(j, j) == current:sub(j, j) do\n    j = j + 1\n  end\n  prefix = prefix:sub(1, j - 1)\n  if prefix == '' then\n    break\n  end\nend\nreturn prefix}lua"
+  },
+  "patterns_used": ["string_compare", "prefix_search", "wf_vars_direct"],
+  "difficulty": "medium"
+}

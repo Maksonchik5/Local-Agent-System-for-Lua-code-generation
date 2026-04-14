@@ -1,0 +1,25 @@
+{
+  "id": "56_collect_phone_numbers",
+  "title": "Сбор непустых телефонов из контактов",
+  "description": "Извлечение всех непустых phone из массива contacts",
+  "keywords": ["phones", "contacts", "собери", "телефоны", "extract", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "contacts": [
+          {"name": "Ivan", "phone": "+79990001122"},
+          {"name": "Anna", "phone": ""},
+          {"name": "Petr", "phone": "+79994445566"},
+          {"name": "Olga", "phone": null}
+        ]
+      }
+    }
+  },
+  "user_request": "Собери в новый массив все непустые телефоны из массива contacts",
+  "expected_output": {
+    "phones": "lua{local result = _utils.array.new()\nfor _, contact in ipairs(wf.vars.contacts) do\n  if contact.phone ~= nil and contact.phone ~= '' then\n    table.insert(result, contact.phone)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_map_filter", "array_creation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

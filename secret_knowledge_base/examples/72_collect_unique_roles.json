@@ -1,0 +1,25 @@
+{
+  "id": "72_collect_unique_roles",
+  "title": "Сбор уникальных ролей",
+  "description": "Возврат массива уникальных role из массива users",
+  "keywords": ["unique", "roles", "users", "роли", "уникальные", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "users": [
+          {"name": "Ivan", "role": "admin"},
+          {"name": "Anna", "role": "user"},
+          {"name": "Petr", "role": "admin"},
+          {"name": "Olga", "role": "editor"}
+        ]
+      }
+    }
+  },
+  "user_request": "Собери массив уникальных ролей из массива users",
+  "expected_output": {
+    "roles": "lua{local seen = {}\nlocal result = _utils.array.new()\nfor _, user in ipairs(wf.vars.users) do\n  local role = user.role\n  if role ~= nil and not seen[role] then\n    seen[role] = true\n    table.insert(result, role)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["dedup", "array_creation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

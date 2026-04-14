@@ -1,0 +1,20 @@
+{
+  "id": "80_extract_country_code_from_phone",
+  "title": "Извлечение кода страны из телефона",
+  "description": "Получение кода страны из phoneNumber в международном формате",
+  "keywords": ["phone", "country code", "телефон", "код страны", "extract"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "phoneNumber": "+44 20 7946 0958"
+      }
+    }
+  },
+  "user_request": "Извлеки код страны из переменной phoneNumber",
+  "expected_output": {
+    "countryCode": "lua{local phone = tostring(wf.vars.phoneNumber or '')\nlocal code = phone:match('^%+(%d+)')\nreturn code}lua"
+  },
+  "patterns_used": ["string_match", "phone_parse", "wf_vars_direct"],
+  "difficulty": "easy"
+}

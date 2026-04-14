@@ -1,0 +1,25 @@
+{
+  "id": "76_filter_events_after_date",
+  "title": "Фильтрация событий после даты",
+  "description": "Оставить только события с date больше cutoffDate",
+  "keywords": ["filter", "events", "date", "after", "дата", "отфильтруй"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "cutoffDate": "2024-03-15",
+        "events": [
+          {"id": 1, "date": "2024-03-10"},
+          {"id": 2, "date": "2024-03-16"},
+          {"id": 3, "date": "2024-03-20"}
+        ]
+      }
+    }
+  },
+  "user_request": "Оставь в массиве events только события с date позже cutoffDate",
+  "expected_output": {
+    "filteredEvents": "lua{local result = _utils.array.new()\nlocal cutoffDate = wf.vars.cutoffDate\nfor _, event in ipairs(wf.vars.events) do\n  if event.date ~= nil and event.date > cutoffDate then\n    table.insert(result, event)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_filtering", "date_comparison", "wf_vars_direct"],
+  "difficulty": "easy"
+}

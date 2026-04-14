@@ -1,0 +1,20 @@
+{
+  "id": "75_join_tags_csv",
+  "title": "Сборка CSV из тегов",
+  "description": "Преобразование массива tags в строку через запятую",
+  "keywords": ["csv", "tags", "join", "строка", "запятая", "массив"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "tags": ["blue", "fast", "priority"]
+      }
+    }
+  },
+  "user_request": "Преобразуй массив tags в CSV-строку через запятую",
+  "expected_output": {
+    "tagsCsv": "lua{return table.concat(wf.vars.tags or {}, ',')}lua"
+  },
+  "patterns_used": ["table_concat", "wf_vars_direct"],
+  "difficulty": "easy"
+}

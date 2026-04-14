@@ -1,0 +1,24 @@
+{
+  "id": "78_calculate_cart_total",
+  "title": "Расчёт суммы корзины",
+  "description": "Расчёт общей суммы массива cart как price * quantity по каждой позиции",
+  "keywords": ["cart", "total", "price", "quantity", "корзина", "сумма"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "cart": [
+          {"price": 100, "quantity": 2},
+          {"price": 40, "quantity": 3},
+          {"price": 15, "quantity": 1}
+        ]
+      }
+    }
+  },
+  "user_request": "Вычисли общую сумму корзины cart как сумму price * quantity",
+  "expected_output": {
+    "cartTotal": "lua{local total = 0\nfor _, item in ipairs(wf.vars.cart) do\n  local price = tonumber(item.price) or 0\n  local quantity = tonumber(item.quantity) or 0\n  total = total + price * quantity\nend\nreturn total}lua"
+  },
+  "patterns_used": ["array_iteration", "numeric_calculation", "wf_vars_direct"],
+  "difficulty": "easy"
+}

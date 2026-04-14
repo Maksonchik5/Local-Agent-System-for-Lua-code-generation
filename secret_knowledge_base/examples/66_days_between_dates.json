@@ -1,0 +1,21 @@
+{
+  "id": "66_days_between_dates",
+  "title": "Разница между датами в днях",
+  "description": "Вычисление количества дней между startDate и endDate в формате YYYY-MM-DD",
+  "keywords": ["days", "date", "difference", "дни", "дата", "between"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "startDate": "2024-06-01",
+        "endDate": "2024-06-10"
+      }
+    }
+  },
+  "user_request": "Вычисли количество дней между startDate и endDate",
+  "expected_output": {
+    "daysDiff": "lua{local function parse_date(value)\n  local y, m, d = value:match('^(%d%d%d%d)%-(%d%d)%-(%d%d)$')\n  if not y then\n    return nil\n  end\n  return os.time({year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 0})\nend\nlocal start_ts = parse_date(wf.vars.startDate or '')\nlocal end_ts = parse_date(wf.vars.endDate or '')\nif not start_ts or not end_ts then\n  return nil\nend\nreturn math.floor((end_ts - start_ts) / 86400)}lua"
+  },
+  "patterns_used": ["date_parsing", "os_time", "wf_vars_direct"],
+  "difficulty": "medium"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "58_split_full_name",
+  "title": "Разделение полного имени на имя и фамилию",
+  "description": "Преобразование строки fullName в объект с полями firstName и lastName",
+  "keywords": ["fullName", "split", "name", "firstname", "lastname", "раздели", "строка"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "fullName": "  Ivan   Petrov  "
+      }
+    }
+  },
+  "user_request": "Раздели строку fullName на firstName и lastName",
+  "expected_output": {
+    "nameParts": "lua{local fullName = tostring(wf.vars.fullName or '')\nfullName = fullName:gsub('^%s+', ''):gsub('%s+$', ''):gsub('%s+', ' ')\nlocal firstName, lastName = fullName:match('^(%S+)%s+(.+)$')\nif not firstName then\n  firstName = fullName ~= '' and fullName or nil\n  lastName = nil\nend\nreturn {firstName = firstName, lastName = lastName}}lua"
+  },
+  "patterns_used": ["string_trim", "pattern_match", "object_build"],
+  "difficulty": "medium"
+}

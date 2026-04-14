@@ -1,0 +1,25 @@
+{
+  "id": "85_collect_invalid_emails",
+  "title": "Сбор некорректных email",
+  "description": "Возврат массива email без символа @ из contacts",
+  "keywords": ["invalid", "emails", "contacts", "некорректные", "mail", "массив"],
+  "task_type": "data_filtering",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "contacts": [
+          {"email": "one@example.com"},
+          {"email": "wrong.mail"},
+          {"email": "two@example.org"},
+          {"email": "broken"}
+        ]
+      }
+    }
+  },
+  "user_request": "Собери в массив все некорректные email из contacts, если в них нет символа @",
+  "expected_output": {
+    "invalidEmails": "lua{local result = _utils.array.new()\nfor _, contact in ipairs(wf.vars.contacts) do\n  local email = tostring(contact.email or '')\n  if email ~= '' and not email:find('@', 1, true) then\n    table.insert(result, email)\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["array_filtering", "string_search", "wf_vars_direct"],
+  "difficulty": "easy"
+}

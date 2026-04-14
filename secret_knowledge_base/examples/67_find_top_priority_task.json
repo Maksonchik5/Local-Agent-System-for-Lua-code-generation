@@ -1,0 +1,24 @@
+{
+  "id": "67_find_top_priority_task",
+  "title": "Поиск задачи с максимальным приоритетом",
+  "description": "Поиск элемента tasks с наибольшим значением priority",
+  "keywords": ["priority", "task", "max", "задача", "приоритет", "найди"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "tasks": [
+          {"name": "A", "priority": 3},
+          {"name": "B", "priority": 7},
+          {"name": "C", "priority": 5}
+        ]
+      }
+    }
+  },
+  "user_request": "Найди задачу с максимальным priority в массиве tasks",
+  "expected_output": {
+    "topTask": "lua{local top = nil\nfor _, task in ipairs(wf.vars.tasks) do\n  if top == nil or task.priority > top.priority then\n    top = task\n  end\nend\nreturn top}lua"
+  },
+  "patterns_used": ["array_search", "max_by_field", "wf_vars_direct"],
+  "difficulty": "easy"
+}

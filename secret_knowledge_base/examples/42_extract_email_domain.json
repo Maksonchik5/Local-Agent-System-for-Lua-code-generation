@@ -1,0 +1,20 @@
+{
+  "id": "42_extract_email_domain",
+  "title": "Извлечение домена из email",
+  "description": "Получение доменной части адреса электронной почты",
+  "keywords": ["email", "домен", "domain", "извлеки", "строка", "mail"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "email": "anna.petrenko@company.org"
+      }
+    }
+  },
+  "user_request": "Извлеки домен из переменной email",
+  "expected_output": {
+    "domain": "lua{local email = wf.vars.email\nif not email then\n  return nil\nend\nreturn email:match('@(.+)$')}lua"
+  },
+  "patterns_used": ["string_match", "wf_vars_direct", "nil_safe"],
+  "difficulty": "easy"
+}

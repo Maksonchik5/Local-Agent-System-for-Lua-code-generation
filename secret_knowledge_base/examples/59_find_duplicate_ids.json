@@ -1,0 +1,20 @@
+{
+  "id": "59_find_duplicate_ids",
+  "title": "Поиск повторяющихся id",
+  "description": "Возврат массива id, которые встречаются более одного раза",
+  "keywords": ["duplicates", "повторы", "ids", "найди", "дубликаты", "массив"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "ids": [4, 7, 4, 9, 7, 7, 10]
+      }
+    }
+  },
+  "user_request": "Найди в массиве ids все значения, которые встречаются больше одного раза, и верни их без повторов",
+  "expected_output": {
+    "duplicateIds": "lua{local seen = {}\nlocal added = {}\nlocal result = _utils.array.new()\nfor _, id in ipairs(wf.vars.ids) do\n  if seen[id] and not added[id] then\n    table.insert(result, id)\n    added[id] = true\n  else\n    seen[id] = true\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["duplicate_search", "set_lookup", "array_creation"],
+  "difficulty": "medium"
+}

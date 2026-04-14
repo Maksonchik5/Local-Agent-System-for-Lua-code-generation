@@ -1,0 +1,26 @@
+{
+  "id": "63_group_orders_by_status_count",
+  "title": "Подсчёт заказов по статусам",
+  "description": "Построение таблицы количества заказов по каждому статусу",
+  "keywords": ["orders", "status", "count", "group", "статус", "подсчёт"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "orders": [
+          {"id": 1, "status": "NEW"},
+          {"id": 2, "status": "DONE"},
+          {"id": 3, "status": "NEW"},
+          {"id": 4, "status": "CANCELLED"},
+          {"id": 5, "status": "DONE"}
+        ]
+      }
+    }
+  },
+  "user_request": "Построй таблицу количества заказов по статусам из массива orders",
+  "expected_output": {
+    "statusCounts": "lua{local result = {}\nfor _, order in ipairs(wf.vars.orders) do\n  local status = order.status\n  if status ~= nil and status ~= '' then\n    result[status] = (result[status] or 0) + 1\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["table_build", "group_count", "wf_vars_direct"],
+  "difficulty": "medium"
+}

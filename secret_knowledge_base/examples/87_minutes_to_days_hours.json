@@ -1,0 +1,20 @@
+{
+  "id": "87_minutes_to_days_hours",
+  "title": "Преобразование минут в дни и часы",
+  "description": "Преобразование totalMinutes в объект с полями days и hours",
+  "keywords": ["minutes", "days", "hours", "время", "минуты", "конвертируй"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "totalMinutes": 3005
+      }
+    }
+  },
+  "user_request": "Преобразуй totalMinutes в объект с полями days и hours",
+  "expected_output": {
+    "durationParts": "lua{local totalMinutes = tonumber(wf.vars.totalMinutes) or 0\nlocal totalHours = math.floor(totalMinutes / 60)\nlocal days = math.floor(totalHours / 24)\nlocal hours = totalHours % 24\nreturn {days = days, hours = hours}}lua"
+  },
+  "patterns_used": ["time_conversion", "math_floor", "wf_vars_direct"],
+  "difficulty": "easy"
+}

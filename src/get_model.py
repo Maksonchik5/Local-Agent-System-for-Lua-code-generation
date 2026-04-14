@@ -33,8 +33,8 @@ def get_chat_model(
 
     Examples:
         # Локальная Ollama модель (демо)
-        >>> chat = get_chat_model()  # qwen2.5-coder:3b по умолчанию
-        >>> chat = get_chat_model(model="qwen2.5-coder:3b")
+        >>> chat = get_chat_model()  # qwen2.5-coder:7b по умолчанию
+        >>> chat = get_chat_model(model="qwen2.5-coder:7b")
 
         # OpenRouter API
         >>> chat = get_chat_model(

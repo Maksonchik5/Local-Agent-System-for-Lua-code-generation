@@ -1,0 +1,24 @@
+{
+  "id": "73_sort_users_by_age_desc",
+  "title": "Сортировка пользователей по возрасту по убыванию",
+  "description": "Копирование и сортировка массива users по полю age по убыванию",
+  "keywords": ["sort", "users", "age", "descending", "убыванию", "сортировка"],
+  "task_type": "array_operations",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "users": [
+          {"name": "Ivan", "age": 29},
+          {"name": "Anna", "age": 34},
+          {"name": "Petr", "age": 26}
+        ]
+      }
+    }
+  },
+  "user_request": "Отсортируй массив users по полю age по убыванию",
+  "expected_output": {
+    "sortedUsers": "lua{local result = _utils.array.new()\nfor _, user in ipairs(wf.vars.users) do\n  table.insert(result, user)\nend\ntable.sort(result, function(a, b)\n  return (a.age or 0) > (b.age or 0)\nend)\nreturn result}lua"
+  },
+  "patterns_used": ["array_copy", "custom_sort", "wf_vars_direct"],
+  "difficulty": "medium"
+}

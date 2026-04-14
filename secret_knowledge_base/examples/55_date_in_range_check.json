@@ -1,0 +1,22 @@
+{
+  "id": "55_date_in_range_check",
+  "title": "Проверка даты на попадание в диапазон",
+  "description": "Проверка, лежит ли targetDate между dateFrom и dateTo",
+  "keywords": ["дата", "range", "between", "targetDate", "dateFrom", "dateTo", "проверка"],
+  "task_type": "time_conversion",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "dateFrom": "2024-05-01",
+        "dateTo": "2024-05-31",
+        "targetDate": "2024-05-18"
+      }
+    }
+  },
+  "user_request": "Проверь, находится ли targetDate в диапазоне от dateFrom до dateTo включительно",
+  "expected_output": {
+    "isInRange": "lua{local dateFrom = wf.vars.dateFrom\nlocal dateTo = wf.vars.dateTo\nlocal targetDate = wf.vars.targetDate\nif dateFrom == nil or dateTo == nil or targetDate == nil then\n  return false\nend\nreturn targetDate >= dateFrom and targetDate <= dateTo}lua"
+  },
+  "patterns_used": ["date_comparison", "boolean_check", "wf_vars_direct"],
+  "difficulty": "easy"
+}

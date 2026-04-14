@@ -1,0 +1,24 @@
+{
+  "id": "81_count_products_by_category",
+  "title": "Подсчёт товаров по категориям",
+  "description": "Построение таблицы количества products по category",
+  "keywords": ["products", "category", "count", "категория", "товары", "подсчёт"],
+  "task_type": "variable_manipulation",
+  "input_context": {
+    "wf": {
+      "vars": {
+        "products": [
+          {"name": "A", "category": "food"},
+          {"name": "B", "category": "tech"},
+          {"name": "C", "category": "food"}
+        ]
+      }
+    }
+  },
+  "user_request": "Построй таблицу количества товаров по category из массива products",
+  "expected_output": {
+    "categoryCounts": "lua{local result = {}\nfor _, product in ipairs(wf.vars.products) do\n  local category = product.category\n  if category ~= nil and category ~= '' then\n    result[category] = (result[category] or 0) + 1\n  end\nend\nreturn result}lua"
+  },
+  "patterns_used": ["table_build", "group_count", "wf_vars_direct"],
+  "difficulty": "easy"
+}
