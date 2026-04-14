@@ -501,6 +501,184 @@ loadstring = nil
 dofile = nil
 -- ==========================================
 
+-- === bit32 library (Lua 5.2+) polyfill ===
+-- Реализует все стандартные функции: band, bor, bxor, bnot, lshift, rshift, arshift,
+-- lrotate, rrotate, extract, replace, btest, tonumber, tostring
+bit32 = {}
+
+-- Вспомогательная: нормализация к 32-bit unsigned
+local function tobit32(x)
+    return x % 4294967296
+end
+
+-- band(a, b) — побитовое AND
+function bit32.band(a, b)
+    a, b = tobit32(a or 0), tobit32(b or 0)
+    local r = 0
+    for i = 0, 31 do
+        local bit = 2^i
+        if (a % 2 == 1) and (b % 2 == 1) then
+            r = r + bit
+        end
+        a = math.floor(a / 2)
+        b = math.floor(b / 2)
+    end
+    return r
+end
+
+-- bor(a, b) — побитовое OR
+function bit32.bor(a, b)
+    a, b = tobit32(a or 0), tobit32(b or 0)
+    local r = 0
+    for i = 0, 31 do
+        if (a % 2 == 1) or (b % 2 == 1) then
+            r = r + 2^i
+        end
+        a = math.floor(a / 2)
+        b = math.floor(b / 2)
+    end
+    return r
+end
+
+-- bxor(a, b) — побитовое XOR
+function bit32.bxor(a, b)
+    a, b = tobit32(a or 0), tobit32(b or 0)
+    local r = 0
+    for i = 0, 31 do
+        if (a % 2 == 1) ~= (b % 2 == 1) then
+            r = r + 2^i
+        end
+        a = math.floor(a / 2)
+        b = math.floor(b / 2)
+    end
+    return r
+end
+
+-- bnot(a) — побитовое NOT (32-bit)
+function bit32.bnot(a)
+    a = tobit32(a or 0)
+    return tobit32(4294967295 - a)
+end
+
+-- lshift(a, n) — логический сдвиг влево
+function bit32.lshift(a, n)
+    a = tobit32(a or 0)
+    n = n or 0
+    if n < 0 then return bit32.rshift(a, -n) end
+    if n >= 32 then return 0 end
+    return tobit32(a * 2^n)
+end
+
+-- rshift(a, n) — логический сдвиг вправо (без знака)
+function bit32.rshift(a, n)
+    a = tobit32(a or 0)
+    n = n or 0
+    if n < 0 then return bit32.lshift(a, -n) end
+    if n >= 32 then return 0 end
+    return math.floor(a / 2^n)
+end
+
+-- arshift(a, n) — арифметический сдвиг вправо (со знаком)
+function bit32.arshift(a, n)
+    a = tobit32(a or 0)
+    n = n or 0
+    if n < 0 then return bit32.lshift(a, -n) end
+    if n >= 32 then
+        -- Sign extension: если старший бит = 1, то заполняем единицами
+        if a >= 2147483648 then return 4294967295 else return 0 end
+    end
+    local result = math.floor(a / 2^n)
+    -- Если старший бит был 1, добавляем старшие биты
+    if a >= 2147483648 then
+        result = result + (4294967296 - 2^(32 - n))
+    end
+    return tobit32(result)
+end
+
+-- lrotate(a, n) — циклический сдвиг влево
+function bit32.lrotate(a, n)
+    a = tobit32(a or 0)
+    n = (n or 0) % 32
+    local left = bit32.lshift(a, n)
+    local right = bit32.rshift(a, 32 - n)
+    return tobit32(left + right)
+end
+
+-- rrotate(a, n) — циклический сдвиг вправо
+function bit32.rrotate(a, n)
+    a = tobit32(a or 0)
+    n = (n or 0) % 32
+    local left = bit32.lshift(a, 32 - n)
+    local right = bit32.rshift(a, n)
+    return tobit32(left + right)
+end
+
+-- btest(...) — true если band(...) ~= 0
+function bit32.btest(...)
+    local args = {...}
+    if #args == 0 then return false end
+    local r = args[1]
+    for i = 2, #args do
+        r = bit32.band(r, args[i])
+    end
+    return r ~= 0
+end
+
+-- extract(a, field, width) — извлечь биты
+function bit32.extract(a, field, width)
+    a = tobit32(a or 0)
+    field = field or 0
+    width = width or 1
+    if field < 0 or field > 31 or width < 1 or width > 32 or field + width > 32 then
+        return nil
+    end
+    return bit32.rshift(a, field) % (2^width)
+end
+
+-- replace(a, v, field, width) — заменить биты
+function bit32.replace(a, v, field, width)
+    a = tobit32(a or 0)
+    v = tobit32(v or 0)
+    field = field or 0
+    width = width or 1
+    if field < 0 or field > 31 or width < 1 or width > 32 or field + width > 32 then
+        return nil
+    end
+    local mask = (2^width - 1) * 2^field
+    a = a - bit32.band(a, mask)  -- очистить биты
+    v = bit32.band(v, 2^width - 1) * 2^field  -- вставить новые
+    return tobit32(a + v)
+end
+
+-- tonumber(s) — строка в число (binary, hex)
+function bit32.tonumber(s)
+    if type(s) == "number" then return tobit32(s) end
+    if type(s) ~= "string" then return nil end
+    -- 0x prefix
+    if s:match("^0x") or s:match("^0X") then
+        return tobit32(tonumber(s:sub(3), 16) or 0)
+    end
+    return tobit32(tonumber(s) or 0)
+end
+
+-- tostring(a, base) — число в строку
+function bit32.tostring(a, base)
+    a = tobit32(a or 0)
+    base = base or 10
+    if base == 16 then
+        return string.format("%x", a)
+    elseif base == 2 then
+        local bits = {}
+        for i = 31, 0, -1 do
+            table.insert(bits, bit32.band(a, 2^i) ~= 0 and "1" or "0")
+        end
+        return table.concat(bits)
+    else
+        return tostring(a)
+    end
+end
+-- ==========================================
+
 -- === MOCK: _utils API (LowCode platform provides this) ===
 -- Универсальный мок через metatable: ЛЮБОЙ вызов _utils.array.* будет работать
 

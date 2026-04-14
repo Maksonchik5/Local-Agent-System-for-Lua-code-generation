@@ -48,7 +48,7 @@ def get_chat_model(
     if backend == "ollama" or os.getenv("OPENROUTER_USE", "true").lower() == "false":
         from langchain_ollama import ChatOllama
 
-        model_name = model or os.getenv("OLLAMA_MODEL", "qwen2.5-coder:3b")
+        model_name = model or os.getenv("OLLAMA_MODEL", "qwen2.5-coder:7b")
         host = os.getenv("OLLAMA_HOST", "http://localhost:11434")
 
         chat = ChatOllama(
