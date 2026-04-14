@@ -3,7 +3,7 @@
 set -euo pipefail
 
 COMPOSE_FILE="compose_nvidia.yaml"
-MODEL_NAME="qwen2.5-coder:3b"
+MODEL_NAME="qwen2.5-coder:7b"
 GPU_TEST_IMAGE="nvidia/cuda:12.3.1-base-ubuntu22.04"
 APP_HEALTH_URL="http://localhost:8080/health"
 WAIT_TIMEOUT_SECONDS=900

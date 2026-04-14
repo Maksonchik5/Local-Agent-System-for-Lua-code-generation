@@ -34,7 +34,7 @@ services:
         echo 'Waiting for Ollama server...';
         sleep 2;
       done;
-      ollama pull qwen2.5-coder:3b
+      ollama pull qwen2.5-coder:7b
       "
 
 volumes:
